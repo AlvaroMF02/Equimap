@@ -1,5 +1,7 @@
 import pandas as pd
-
+import hashlib
+import json
+from pathlib import Path
 
 def quality_report(df: pd.DataFrame) -> dict:
     """Genera un informe básico de calidad del dataset."""
@@ -141,3 +143,43 @@ def validate_gold(df: pd.DataFrame, expected_territories: int) -> None:
     ).all()
 
     assert (df["clearance_rate"].dropna() >= 0).all()
+
+
+def validate_raw_integrity(
+    raw_path: Path,
+    catalog_path: Path
+) -> None:
+    """Comprueba la integridad de los archivos originales.
+
+    Compara el hash SHA-256 actual de cada archivo con
+    el registrado en el catálogo de datos.
+    """
+
+    with catalog_path.open("r", encoding="utf-8") as f:
+        catalog = json.load(f)
+
+    if not catalog:
+        raise ValueError("El catálogo de datos está vacío")
+
+    for entry in catalog:
+
+        file = raw_path / entry["file"]
+
+        # Comprobar que el archivo existe
+        if not file.is_file():
+            raise FileNotFoundError(f"Archivo no encontrado: {file}")
+
+        # Calcular el hash actual del archivo
+        sha256 = hashlib.sha256()
+
+        with file.open("rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                sha256.update(chunk)
+
+        # Comparar con el hash registrado
+        if sha256.hexdigest() != entry["sha256"]:
+            raise ValueError(f"Archivo modificado: {file}")
+
+        print(f"OK SHA-256 | {entry['file']}")
+
+    print(f"Integridad verificada: {len(catalog)} archivos")
