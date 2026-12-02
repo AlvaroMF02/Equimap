@@ -118,8 +118,9 @@ def validate_gold(df: pd.DataFrame, expected_territories: int) -> None:
 
     # Comprobar la cobertura territorial y temporal
     assert df["territory"].nunique() == expected_territories
-    assert set(df["year"]) == set(range(2014, 2025))
-    assert len(df) == expected_territories * 11
+    expected_years = set(range(2014, 2026))
+    assert set(df["year"]) == expected_years
+    assert len(df) == expected_territories * len(expected_years)
 
     # Validar los indicadores originales
     count_columns = ["known_facts", "cleared_facts"]

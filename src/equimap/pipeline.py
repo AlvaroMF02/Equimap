@@ -79,7 +79,7 @@ def build_silver() -> dict[str, pd.DataFrame]:
     # Unificar los periodos históricos y actuales
     for name, datasets in groups.items():
 
-        if len(datasets) != 2:
+        if len(datasets) != 3:
             raise ValueError(f"Periodos incorrectos: {name}")
 
         df = pd.concat(datasets, ignore_index=True)

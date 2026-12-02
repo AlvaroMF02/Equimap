@@ -50,6 +50,21 @@
         "sha256": "831dbf863fa43f70c810a8beee6c7e04a2b55e3c91cd35cf78090837a01503ae"
     },
     {
+        "file": "Delitos de odio por comunidades 2025/Hechos Conocidos.csv",
+        "size_bytes": 15367449,
+        "sha256": "379ff7f7006719eb9d67477e900c71ad43d7659f7ea05f23f2dd704d542c15ea"
+    },
+    {
+        "file": "Delitos de odio por comunidades 2025/Hechos Esclarecidos.csv",
+        "size_bytes": 15303272,
+        "sha256": "411a50567f32c4b43e934e44da9a36e010f0ab7158094c01864279ae411998a5"
+    },
+    {
+        "file": "Delitos de odio por comunidades 2025/Victimizaciones.csv",
+        "size_bytes": 17439907,
+        "sha256": "4589f07f4022068ba020a7764998f547355af521c23e1c21f59c98aeaefb84ff"
+    },
+    {
         "file": "Delitos de odio por provincia 2014-2020/Detenciones e Investigados por nacionalidad.csv",
         "size_bytes": 100208277,
         "sha256": "53bbb9f5bedc5657d9b3a843ac01ded8726e53b48c704b43e52a3e3322d9b2b1"
@@ -98,5 +113,20 @@
         "file": "Delitos de odio por provincia 2021 - 2024/Victimizaciones.csv",
         "size_bytes": 159960890,
         "sha256": "98884146466fc017f7ba5ccb6aef7fdcf87a583e3412706523bfd02c88b7131d"
+    },
+    {
+        "file": "Delitos de odio por provincia 2025/Hechos Conocidos.csv",
+        "size_bytes": 36066414,
+        "sha256": "7e797d6650d632c4537749d35bc607bf88113293e23e975a46542a7034e9fec4"
+    },
+    {
+        "file": "Delitos de odio por provincia 2025/Hechos Esclarecidos.csv",
+        "size_bytes": 35920325,
+        "sha256": "e2a4097378f0cdbd75059f253b808a9e96f2870a0d74c21942eeac5a182039e6"
+    },
+    {
+        "file": "Delitos de odio por provincia 2025/Victimizaciones.csv",
+        "size_bytes": 40548311,
+        "sha256": "55229e7f81dbf8274754ff34a5351738aa9f695bc2885571b5a21e07c2a85e8d"
     }
 ]
