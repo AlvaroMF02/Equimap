@@ -99,3 +99,45 @@ def validate_territorial_totals(df: pd.DataFrame) -> pd.DataFrame:
     )
 
     return validation.sort_index()
+
+def validate_gold(df: pd.DataFrame, expected_territories: int) -> None:
+    """Valida la estructura y calidad de un dataset Gold."""
+
+    # Comprobar las columnas obligatorias
+    required_columns = [
+        "territory", "year", "known_facts",
+        "cleared_facts", "clearance_rate"
+    ]
+
+    assert set(required_columns).issubset(df.columns)
+
+    # Comprobar la granularidad
+    assert not df.duplicated(["territory", "year"]).any()
+
+    # Comprobar la cobertura territorial y temporal
+    assert df["territory"].nunique() == expected_territories
+    assert set(df["year"]) == set(range(2014, 2025))
+    assert len(df) == expected_territories * 11
+
+    # Validar los indicadores originales
+    count_columns = ["known_facts", "cleared_facts"]
+
+    if "victimizations" in df.columns:
+        count_columns.append("victimizations")
+
+    for col in count_columns:
+        assert df[col].notna().all()
+        assert (df[col] >= 0).all()
+        assert (df[col] % 1 == 0).all()
+
+    # Validar las claves
+    assert df[["territory", "year"]].notna().all().all()
+
+    # Los porcentajes solo pueden ser nulos cuando
+    # no existen hechos conocidos.
+    assert (
+        df["clearance_rate"].isna() ==
+        df["known_facts"].eq(0)
+    ).all()
+
+    assert (df["clearance_rate"].dropna() >= 0).all()
