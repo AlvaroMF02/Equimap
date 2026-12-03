@@ -1,0 +1,80 @@
+{
+    "project": "EquiMap",
+    "model": "RandomForestRegressor",
+    "created_at": "2026-12-03T14:44:21.384768+00:00",
+    "random_state": 42,
+    "dataset": {
+        "path": "data\\gold\\indicadores_comunidades.csv",
+        "sha256": "eed03734193ebf8ec8548dc65f122dfa2c7a86628c1539672a87a1dd19406808",
+        "historical_period": [
+            2015,
+            2025
+        ],
+        "territories": 19
+    },
+    "versions": {
+        "v1_evaluation": {
+            "training_period": [
+                2018,
+                2024
+            ],
+            "training_rows": 133,
+            "test_year": 2025
+        },
+        "v2_final": {
+            "training_period": [
+                2018,
+                2025
+            ],
+            "training_rows": 152,
+            "forecast_year": 2026,
+            "evaluated": false
+        }
+    },
+    "hyperparameters": {
+        "model__max_depth": null,
+        "model__max_features": 1.0,
+        "model__min_samples_leaf": 3,
+        "model__n_estimators": 200
+    },
+    "features": [
+        "territory",
+        "year",
+        "lag_1",
+        "lag_2",
+        "lag_3",
+        "previous_change",
+        "rolling_mean_3"
+    ],
+    "target": "known_facts",
+    "inference_type": "batch",
+    "validation_years": [
+        2021,
+        2022,
+        2023,
+        2024
+    ],
+    "selection_metric": "MAE",
+    "validation_metrics": {
+        "MAE": 7.787123997347683,
+        "RMSE": 12.609280994309671
+    },
+    "test_metrics_v1": {
+        "Baseline": {
+            "MAE": 6.368421052631579,
+            "RMSE": 8.49458031552131
+        },
+        "Random Forest Optimized": {
+            "MAE": 5.737118203799127,
+            "RMSE": 7.8245481233035274
+        }
+    },
+    "trend_accuracy_2025": 0.6842105263157895,
+    "environment": {
+        "python": "3.12.10",
+        "pandas": "3.1.1",
+        "numpy": "2.5.5",
+        "scikit_learn": "1.9.1",
+        "joblib": "1.6.0"
+    }
+}
