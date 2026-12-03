@@ -1,0 +1,43 @@
+{
+    "base_url": "https://estadisticasdecriminalidad.ses.mir.es/sec/jaxiPx/files/_px/es/csv_bdsc",
+    "periods": {
+        "2014-2020": {
+            "directory": "Datos6historico",
+            "suffix": "_1420"
+        },
+        "2021-2024": {
+            "directory": "Datos62124",
+            "suffix": ""
+        },
+        "2025": {
+            "directory": "Datos6",
+            "suffix": "_2525"
+        }
+    },
+    "indicators": {
+        "hechos conocidos": {
+            "comunidades": "06001",
+            "provincia": "06002"
+        },
+        "hechos esclarecidos": {
+            "comunidades": "06005",
+            "provincia": "06006"
+        },
+        "hechos aclarecidos": {
+            "comunidades": "06005",
+            "provincia": "06006"
+        },
+        "victimizaciones": {
+            "comunidades": "06009",
+            "provincia": "06010"
+        },
+        "detenciones e investigados por tipo": {
+            "comunidades": "06015",
+            "provincia": "06016"
+        },
+        "detenciones e investigados por nacionalidad": {
+            "comunidades": "06019",
+            "provincia": "06020"
+        }
+    }
+}
