@@ -135,8 +135,13 @@ def render_map(
                 text=labels,
                 mode="text",
                 textfont=dict(
-                    size=10,
-                    color="#302323",
+                    size=11,
+                    color=[
+                        "#FFFFFF"
+                        if value >= data[indicator].max() * 0.65
+                        else "#302323"
+                        for value in data[indicator]
+                    ],
                 ),
                 hoverinfo="skip",
                 showlegend=False,
@@ -145,14 +150,17 @@ def render_map(
 
     fig.update_geos(
         projection_type="mercator",
-        fitbounds="locations",
+        projection_scale=1,
+        fitbounds=False,
+        lataxis_range=[35, 44.5],
+        lonaxis_range=[-10, 5],
         showland=True,
         landcolor="#E9E1D6",
-        showcountries=True,
+        showcountries=False,
         countrycolor="#FFFFFF",
         showocean=True,
         oceancolor="#FAF5EE",
-        showcoastlines=True,
+        showcoastlines=False,
         coastlinecolor="#D8CCC2",
         showframe=False,
         bgcolor="#FAF5EE",
@@ -172,10 +180,11 @@ def render_map(
     )
 
     st.plotly_chart(
-        fig,
-        width="stretch",
-        config={
-            "displaylogo": False,
-            "scrollZoom": True,
-        },
-    )
+    fig,
+    width="stretch",
+    config={
+        "displaylogo": False,
+        "displayModeBar": False,
+        "scrollZoom": True,
+    },
+)
