@@ -1,0 +1,196 @@
+:root {
+    --primary: #550000;
+    --primary-secondary: #641414;
+    --burgundy-soft: #7c3c3c;
+    --muted: #a67c7c;
+    --coral: #d58d82;
+    --cream: #faf5ee;
+    --cream-secondary: #f3ded4;
+    --card: #fffaf6;
+    --border: #e8d9d0;
+    --text: #302323;
+}
+
+/* Estructura general */
+
+.stApp {
+    background-color: var(--cream);
+}
+
+.block-container {
+    max-width: 1800px;
+    padding-top: 3.8rem;
+    padding-bottom: 2rem;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+/* Navegación superior */
+
+[data-testid="stHeader"] {
+    background-color: var(--cream);
+    border-bottom: 1px solid var(--border);
+}
+
+/* Marca */
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 0 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+}
+
+.brand-logo {
+    display: flex;
+    align-items: center;
+}
+
+.brand-name {
+    font-size: 32px;
+    font-weight: 750;
+    letter-spacing: -1.5px;
+    color: var(--primary);
+}
+
+.brand-description {
+    font-size: 13px;
+    color: var(--burgundy-soft);
+    border-left: 1px solid var(--border);
+    padding-left: 18px;
+}
+
+/* Títulos */
+
+.page-heading {
+    margin-bottom: 26px;
+}
+
+.page-heading h1 {
+    color: var(--primary);
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    margin: 0 0 8px;
+    line-height: 1.25;
+}
+
+.page-heading p {
+    color: #756460;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+h2, h3 {
+    color: var(--primary) !important;
+}
+
+h3 {
+    font-size: 17px !important;
+    font-weight: 650 !important;
+}
+
+/* Tarjetas */
+
+[data-testid="stVerticalBlockBorderWrapper"],
+[data-testid="stVerticalBlock"][data-test-scroll-behavior] {
+    border-radius: 12px;
+}
+
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: var(--card);
+    border-color: var(--border);
+}
+
+/* Indicadores */
+
+[data-testid="stMetricLabel"] {
+    font-size: 12px;
+    color: var(--burgundy-soft);
+}
+
+[data-testid="stMetricValue"] {
+    color: var(--primary);
+    font-size: 30px;
+    font-weight: 700;
+}
+
+/* Botones */
+
+.stButton button {
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    transition: background-color 0.15s ease;
+}
+
+.stButton button:hover {
+    background-color: var(--cream-secondary);
+    color: var(--primary);
+    border-color: var(--coral);
+}
+
+/* Selectores */
+
+[data-baseweb="select"] > div {
+    border-radius: 8px;
+}
+
+[data-testid="stWidgetLabel"] p {
+    font-size: 13px;
+    font-weight: 550;
+}
+
+/* Espacios provisionales */
+
+.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f8eee7;
+    border: 1px dashed #dcc3b7;
+    border-radius: 10px;
+    color: #96746c;
+    font-size: 13px;
+    text-align: center;
+    padding: 12px;
+}
+
+/* Aviso metodológico */
+
+.st-key-notice_panel {
+    background-color: #f8e6df;
+    border-radius: 12px;
+}
+
+/* Contexto político */
+
+.st-key-political_preview {
+    border-radius: 12px;
+}
+
+/* Separadores */
+
+hr {
+    border-color: var(--border);
+    opacity: 0.8;
+}
+
+/* Adaptación a pantallas pequeñas */
+
+@media (max-width: 768px) {
+    .block-container {
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+
+    .brand-description {
+        display: none;
+    }
+
+    .page-heading h1 {
+        font-size: 24px;
+    }
+}

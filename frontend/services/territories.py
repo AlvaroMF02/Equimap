@@ -1,0 +1,102 @@
+COMMUNITY_CODES = {
+    "ANDALUCÍA": "34010000000",
+    "ARAGÓN": "34020000000",
+    "ASTURIAS (PRINCIPADO DE)": "34030000000",
+    "BALEARS (ILLES)": "34040000000",
+    "CANARIAS": "34050000000",
+    "CANTABRIA": "34060000000",
+    "CASTILLA Y LEÓN": "34070000000",
+    "CASTILLA - LA MANCHA": "34080000000",
+    "CATALUÑA": "34090000000",
+    "COMUNITAT VALENCIANA": "34100000000",
+    "EXTREMADURA": "34110000000",
+    "GALICIA": "34120000000",
+    "MADRID (COMUNIDAD DE)": "34130000000",
+    "MURCIA (REGIÓN DE)": "34140000000",
+    "NAVARRA (COMUNIDAD FORAL DE)": "34150000000",
+    "PAÍS VASCO": "34160000000",
+    "RIOJA (LA)": "34170000000",
+    "CIUDAD AUTÓNOMA DE CEUTA": "34180000000",
+    "CIUDAD AUTÓNOMA DE MELILLA": "34190000000",
+}
+
+PROVINCE_CODES = {
+    "ARABA/ÁLAVA": "34160100000",
+    "ALBACETE": "34080200000",
+    "ALICANTE/ALACANT": "34100300000",
+    "ALMERÍA": "34010400000",
+    "ÁVILA": "34070500000",
+    "BADAJOZ": "34110600000",
+    "BALEARS (ILLES)": "34040700000",
+    "BARCELONA": "34090800000",
+    "BURGOS": "34070900000",
+    "CÁCERES": "34111000000",
+    "CÁDIZ": "34011100000",
+    "CASTELLÓN/CASTELLÓ": "34101200000",
+    "CIUDAD REAL": "34081300000",
+    "CÓRDOBA": "34011400000",
+    "CORUÑA (A)": "34121500000",
+    "CUENCA": "34081600000",
+    "GIRONA": "34091700000",
+    "GRANADA": "34011800000",
+    "GUADALAJARA": "34081900000",
+    "GIPUZKOA": "34162000000",
+    "HUELVA": "34012100000",
+    "HUESCA": "34022200000",
+    "JAÉN": "34012300000",
+    "LEÓN": "34072400000",
+    "LLEIDA": "34092500000",
+    "RIOJA (LA)": "34172600000",
+    "LUGO": "34122700000",
+    "MADRID": "34132800000",
+    "MÁLAGA": "34012900000",
+    "MURCIA": "34143000000",
+    "NAVARRA": "34153100000",
+    "OURENSE": "34123200000",
+    "ASTURIAS": "34033300000",
+    "PALENCIA": "34073400000",
+    "PALMAS (LAS)": "34053500000",
+    "PONTEVEDRA": "34123600000",
+    "SALAMANCA": "34073700000",
+    "SANTA CRUZ DE TENERIFE": "34053800000",
+    "CANTABRIA": "34063900000",
+    "SEGOVIA": "34074000000",
+    "SEVILLA": "34014100000",
+    "SORIA": "34074200000",
+    "TARRAGONA": "34094300000",
+    "TERUEL": "34024400000",
+    "TOLEDO": "34084500000",
+    "VALENCIA/VALÈNCIA": "34104600000",
+    "VALLADOLID": "34074700000",
+    "BIZKAIA": "34164800000",
+    "ZAMORA": "34074900000",
+    "ZARAGOZA": "34025000000",
+    "CEUTA": "34185100000",
+    "MELILLA": "34195200000",
+}
+
+
+def add_territory_codes(df, level="comunidades"):
+
+    mappings = {
+        "comunidades": COMMUNITY_CODES,
+        "provincias": PROVINCE_CODES,
+    }
+
+    result = df.copy()
+
+    result["territory_code"] = result["territory"].map(
+        mappings[level]
+    )
+
+    missing = result.loc[
+        result["territory_code"].isna(),
+        "territory",
+    ].unique()
+
+    if len(missing):
+        raise ValueError(
+            f"Territorios sin correspondencia: {missing}"
+        )
+
+    return result
