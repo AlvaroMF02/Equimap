@@ -194,3 +194,223 @@ hr {
         font-size: 24px;
     }
 }
+
+
+/* =========================================
+   CABECERA PRINCIPAL EQUIMAP
+   ========================================= */
+
+/* Ocultar cabecera nativa de Streamlit */
+
+[data-testid="stHeader"] {
+    display: none !important;
+}
+
+/* Espacio general de la página */
+
+.block-container {
+    padding-top: 0 !important;
+}
+
+/* Barra principal */
+
+.st-key-equimap_header {
+    background-color: var(--primary);
+    width: calc(100% + 4rem) !important;
+    max-width: none !important;
+    margin-left: calc(50% - 50vw);
+    padding: 10px 24px;
+    box-sizing: border-box;
+    border-radius: 0 !important;
+    border-bottom: 1px solid #7c3c3c;
+}
+
+/* Identidad visual */
+
+.eq-brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 44px;
+    white-space: nowrap;
+}
+
+.eq-brand-name {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.8px;
+    color: #faf5ee;
+}
+
+.eq-brand-description {
+    font-size: 12px;
+    line-height: 1.35;
+    color: #f3ded4;
+    border-left: 1px solid #a67c7c;
+    padding-left: 16px;
+    margin-left: 5px;
+}
+
+/* Logo de tres arcos */
+
+.eq-logo {
+    position: relative;
+    width: 36px;
+    height: 36px;
+    flex-shrink: 0;
+}
+
+.eq-logo span {
+    position: absolute;
+    bottom: 3px;
+    left: 3px;
+    border-top: 4px solid #f3ded4;
+    border-left: 4px solid #f3ded4;
+    border-top-left-radius: 100%;
+    box-sizing: border-box;
+}
+
+.eq-logo span:nth-child(1) {
+    width: 32px;
+    height: 32px;
+}
+
+.eq-logo span:nth-child(2) {
+    width: 24px;
+    height: 24px;
+    left: 11px;
+    border-color: #eab9aa;
+}
+
+.eq-logo span:nth-child(3) {
+    width: 16px;
+    height: 16px;
+    left: 19px;
+    border-color: #d58d82;
+}
+
+/* Enlaces de navegación */
+
+.st-key-equimap_header [data-testid="stPageLink"] a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent !important;
+    color: #faf5ee !important;
+    border-radius: 30px;
+    padding: 8px 12px;
+    text-decoration: none !important;
+    transition: background-color 0.15s ease;
+}
+
+.st-key-equimap_header [data-testid="stPageLink"] a * {
+    color: #faf5ee !important;
+    font-size: 15px !important;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.st-key-equimap_header [data-testid="stPageLink"] a:hover {
+    background-color: #7c3c3c !important;
+}
+
+/* Página seleccionada */
+
+.st-key-equimap_header .st-key-eq_nav_active a {
+    background-color: #faf5ee !important;
+}
+
+.st-key-equimap_header .st-key-eq_nav_active a * {
+    color: #550000 !important;
+}
+
+.st-key-equimap_header .st-key-eq_nav_active a:hover {
+    background-color: #f3ded4 !important;
+}
+
+/* Botón de información */
+
+.st-key-equimap_header [data-testid="stPopover"] button {
+    background: transparent !important;
+    color: #faf5ee !important;
+    border: none !important;
+    box-shadow: none !important;
+    font-size: 23px;
+}
+
+.st-key-equimap_header [data-testid="stPopover"] button p {
+    font-size: 23px;
+    color: #faf5ee !important;
+}
+
+.st-key-equimap_header [data-testid="stPopover"] button svg {
+    display: none;
+}
+
+/* Título de cada página */
+
+.page-heading {
+    padding-top: 6px;
+    margin-bottom: 2px;
+}
+
+/* Adaptación a resoluciones menores */
+
+@media (max-width: 1200px) {
+    .eq-brand-description {
+        display: none;
+    }
+
+    .eq-brand-name {
+        font-size: 26px;
+    }
+
+    .st-key-equimap_header {
+        padding: 8px 16px;
+    }
+}
+
+.st-key-equimap_header [data-testid="stPopover"] {
+    display: flex;
+    justify-content: flex-end;
+}
+
+.st-key-equimap_header [data-testid="stPopover"] button {
+    width: auto !important;
+    padding: 0 !important;
+    margin-left: auto;
+}
+
+.st-key-equimap_header [data-testid="stPopover"] button svg,
+.st-key-equimap_header [data-testid="stPopover"] button [data-testid="stIconMaterial"] {
+    display: none !important;
+}
+
+/* Controles del mapa */
+
+.st-key-map_controls button {
+    border-radius: 8px !important;
+    font-size: 13px !important;
+    font-weight: 500;
+}
+
+.st-key-map_controls button[aria-pressed="true"] {
+    background-color: var(--primary) !important;
+    border-color: var(--primary) !important;
+    color: var(--cream) !important;
+}
+
+.st-key-map_controls button[aria-pressed="true"] * {
+    color: var(--cream) !important;
+}
+
+.st-key-map_controls button[aria-pressed="false"] {
+    background-color: var(--cream) !important;
+    color: var(--primary) !important;
+    border-color: var(--border) !important;
+}
+
+.st-key-map_controls button[aria-pressed="false"]:hover {
+    background-color: var(--cream-secondary) !important;
+}

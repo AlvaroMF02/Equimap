@@ -144,6 +144,7 @@ def render_map(
     indicator="known_facts",
     show_labels=True,
     indicator_label="Hechos conocidos",
+    period_label="",
 ):
 
     geojson = load_geojson(level)
@@ -298,14 +299,10 @@ def render_map(
             cmax=max_value,
             colorbar=dict(
                 orientation="h",
-                title=dict(
-                    text=indicator_label,
-                    side="top",
-                ),
-                thickness=12,
-                len=0.85,
-                x=0.5,
-                xanchor="center",
+                thickness=10,
+                len=0.48,
+                x=0.98,
+                xanchor="right",
                 y=-0.04,
                 yanchor = "top",
                 tickfont=dict(size=10),
@@ -325,6 +322,22 @@ def render_map(
             color="#302323",
         ),
         dragmode=False,
+    )
+    
+    fig.add_annotation(
+        text=f"<b>{indicator_label} ({period_label})</b>",
+        x=0.02,
+        y=-0.04,
+        xref="paper",
+        yref="paper",
+        xanchor="left",
+        yanchor="top",
+        showarrow=False,
+        align="left",
+        font=dict(
+            size=13,
+            color="#302323"
+        ),
     )
 
     # Desactivar desplazamiento y zoom manual

@@ -23,7 +23,7 @@ def value_at(df, year):
 
 
 def render_home():
-    render_header('Hechos de odio registrados en España','Explora la evolución, distribución territorial y contexto de los hechos de odio por orientación sexual e identidad de género.')
+    #render_header('Hechos de odio registrados en España','Explora la evolución, distribución territorial y contexto de los hechos de odio por orientación sexual e identidad de género.')
     map_col, analysis_col, filters_col=st.columns([4.5,4,2.1],gap='medium')
     with filters_col:
         filters=render_filters()
@@ -72,34 +72,99 @@ def render_home():
                 level='provincias'; top_n=3; map_data=aggregate_by_territory(p)
             else: map_data=aggregate_by_territory(selected)
     with map_col:
+        render_header(
+            'Incidentes de odio registrados en España',
+            'Distribución territorial, evolución y contexto de los incidentes registrados por las Fuerzas y Cuerpos de Seguridad del Estado'
+        )
         with st.container(border=True,key='map_panel'):
-            st.subheader('Distribución territorial')
-            period=str(years[0]) if len(years)==1 else f'{min(years)}–{max(years)} · {len(years)} años incluidos'
-            st.caption(f'{display_name(territory)} · {period}')
+            period = (
+                str(years[0])
+                if len(years) == 1
+                else f'{min(years)}–{max(years)} · {len(years)} años incluidos'
+            )
+
             rate_allowed = indicator != 'clearance_rate'
-            if rate_allowed:
-                unit = st.radio('Unidad', ['Recuentos', 'Por 100.000 habitantes'], horizontal=True, key='home_unit')
-                if unit == 'Por 100.000 habitantes':
-                    # No hay población provincial: usar la comunidad completa.
-                    if level == 'provincias':
-                        level='comunidades'; top_n=0
-                        map_data=aggregate_by_territory(selected)
-                        st.caption('Tasa autonómica: población provincial no disponible.')
-                    population=load_context('population')
-                    denominators=(population[population.year.isin(years)].groupby('territory',as_index=False).population.sum())
-                    map_data=map_data.merge(denominators,on='territory',how='left',validate='one_to_one')
-                    map_data['population_rate']=map_data[indicator]/map_data.population.where(map_data.population>0)*100000
-                    indicator='population_rate'; label='Tasa por 100.000 habitantes'
-                    st.caption('Tasa anual ponderada por población. Las tarjetas conservan los recuentos.')
-                    if mode: st.caption('Tasa estimada con población de 2026.')
+
+            with st.container(key='map_controls'):
+                unit_col, labels_col = st.columns(
+                    [3, 1.5],
+                    vertical_alignment='center',
+                    gap='small'
+                )
+
+                with unit_col:
+                    if rate_allowed:
+                        unit = st.segmented_control(
+                            'Unidad',
+                            ['Recuentos', 'Por 100.000 habitantes'],
+                            default='Recuentos',
+                            label_visibility='collapsed',
+                            key='home_map_unit'
+                        )
+                    else:
+                        st.caption('Cociente porcentual de registros')
+
+                with labels_col:
+                    show_labels = st.toggle(
+                        'Mostrar etiquetas',
+                        value=True,
+                        key='home_map_labels'
+                    )
+
+            if rate_allowed and unit == 'Por 100.000 habitantes':
+
+                if level == 'provincias':
+                    level = 'comunidades'
+                    top_n = 0
+                    map_data = aggregate_by_territory(selected)
+                    st.caption(
+                        'Tasa autonómica: población provincial no disponible.'
+                    )
+
+                population = load_context('population')
+
+                denominators = (
+                    population[population.year.isin(years)]
+                    .groupby('territory', as_index=False)
+                    .population.sum()
+                )
+
+                map_data = map_data.merge(
+                    denominators,
+                    on='territory',
+                    how='left',
+                    validate='one_to_one'
+                )
+
+                map_data['population_rate'] = (
+                    map_data[indicator]
+                    / map_data.population.where(map_data.population > 0)
+                    * 100000
+                )
+
+                indicator = 'population_rate'
+                label = 'Tasa por 100.000 habitantes'
+
+                if mode:
+                    st.caption('Tasa estimada con población de 2026.')
             else:
                 st.caption('Cociente porcentual de registros')
-            show_labels=st.toggle('Mostrar etiquetas',value=True,key='home_map_labels')
             if mode:
                 st.caption('Estimación experimental por comunidad; no existe predicción provincial.')
             elif not national and indicator=='victimizations':
                 st.caption('No hay desglose provincial de victimizaciones en Gold.')
-            render_map(map_data,level=level,indicator=indicator,indicator_label=label,show_labels=show_labels)
+            render_map(
+                map_data,
+                level=level,
+                indicator=indicator,
+                indicator_label=label,
+                show_labels=show_labels,
+                period_label=(
+                    str(years[0])
+                    if len(years) == 1
+                    else f'{min(years)} - {max(years)}'
+                )
+            )
         if top_n:
             with st.container(border=True,key='ranking_panel'):
                 st.subheader('Ranking territorial')

@@ -1,29 +1,76 @@
+from html import escape
+
 import streamlit as st
 
 
-def render_header(title, subtitle):
-    st.html("""
-        <div class="brand">
-            <div class="brand-logo">
-                <svg viewBox="0 0 64 40" width="48" height="36">
-                    <path d="M5 35 A27 27 0 0 1 59 35"
-                        fill="none" stroke="#550000" stroke-width="5"/>
-                    <path d="M13 35 A19 19 0 0 1 51 35"
-                        fill="none" stroke="#D58D82" stroke-width="5"/>
-                    <path d="M21 35 A11 11 0 0 1 43 35"
-                        fill="none" stroke="#A67C7C" stroke-width="5"/>
-                </svg>
-            </div>
-            <div class="brand-name">EquiMap</div>
-            <div class="brand-description">
-                Observatorio de hechos de odio LGBT
-            </div>
-        </div>
-    """)
+def render_navigation(pages, active_page):
+    with st.container(key="equimap_header"):
+        brand, nav1, nav2, nav3, info = st.columns(
+            #[5, 1, 1.8, 2, 0.6],
+            [5, 0.75, 1, 1, 0.20],
+            gap="small",
+            vertical_alignment="center",
+        )
 
+        with brand:
+            st.html("""
+                <div class="eq-brand">
+                    <div class="eq-logo">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </div>
+                    <div class="eq-brand-name">EquiMap</div>
+                    <div class="eq-brand-description">
+                        Observatorio de hechos de odio<br>
+                        anti-LGBT en España
+                    </div>
+                </div>
+            """)
+
+        for column, page in zip(
+            [nav1, nav2, nav3], pages
+        ):
+            with column:
+                key = (
+                    "eq_nav_active"
+                    if page.title == active_page
+                    else f"eq_nav_{page.url_path or 'home'}"
+                )
+
+                with st.container(key=key):
+                    st.page_link(
+                        page,
+                        label=page.title,
+                        use_container_width=True,
+                    )
+
+        with info:
+            with st.popover("ⓘ"):
+                st.markdown("**Acerca de EquiMap**")
+                st.write(
+                    "Observatorio de hechos de odio registrados "
+                    "por orientación sexual e identidad de género "
+                    "en España."
+                )
+                st.caption(
+                    "Datos históricos: 2014–2025. "
+                    "Estimación experimental: 2026."
+                )
+                st.write(
+                    "Los registros oficiales no representan "
+                    "todos los hechos de odio existentes."
+                )
+                st.page_link(
+                    pages[2],
+                    label="Fuentes y metodología",
+                )
+
+
+def render_header(title, subtitle):
     st.html(f"""
         <div class="page-heading">
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
+            <h1>{escape(title)}</h1>
+            <p>{escape(subtitle)}</p>
         </div>
     """)

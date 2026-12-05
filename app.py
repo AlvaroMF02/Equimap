@@ -12,6 +12,7 @@ st.set_page_config(
 from frontend.views.home import render_home
 from frontend.views.political_context import render_political_context
 from frontend.views.resources import render_resources
+from frontend.components.header import render_navigation
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -19,7 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent
 css_path = BASE_DIR / "frontend" / "assets" / "styles.css"
 st.html(css_path)
 
-# Navegación principal
+# Definir páginas
 pages = [
     st.Page(
         render_home,
@@ -38,6 +39,11 @@ pages = [
     ),
 ]
 
-navigation = st.navigation(pages, position="top")
+# Ocultar navegación nativa
+navigation = st.navigation(pages, position="hidden")
 
+# Mostrar nuestra cabecera
+render_navigation(pages, navigation.title)
+
+# Ejecutar página seleccionada
 navigation.run()
