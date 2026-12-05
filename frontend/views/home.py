@@ -1,227 +1,123 @@
+import pandas as pd
 import streamlit as st
-
 from frontend.components.header import render_header
-from frontend.components.placeholders import render_placeholder
 from frontend.components.maps import render_map
-from frontend.services.data_loader import load_communities
+from frontend.components.filters import render_filters, display_name, NATIONAL
+from frontend.components.charts import render_evolution_chart
+from frontend.services.data_loader import load_national, load_communities, load_provinces, load_forecast
+from frontend.services.territories import COMMUNITY_CODES, add_territory_codes
+from frontend.services.aggregations import filter_years, aggregate_by_territory, calculate_variation, get_ranking
+from frontend.views.resources import render_events, render_resources
+from frontend.views.political_context import render_political_context
+
+
+def fmt(value, percent=False):
+    if value is None or pd.isna(value): return '—'
+    if percent: return f'{value:.2f}'.replace('.', ',')+' %'
+    return f'{value:,.0f}'.replace(',', '.')
+
+
+def value_at(df, year):
+    values=df.loc[df.year==year,'known_facts']
+    return values.iloc[0] if not values.empty else None
 
 
 def render_home():
-
-    render_header(
-        title="Hechos de odio registrados en España",
-        subtitle=(
-            "Explora la evolución, distribución territorial "
-            "y contexto de los hechos de odio por orientación "
-            "sexual e identidad de género."
-        ),
-    )
-
-    map_col, analysis_col, filters_col = st.columns(
-        [4.5, 4, 2.1],
-        gap="medium",
-    )
-
-    # COLUMNA IZQUIERDA
-    with map_col:
-
-        with st.container(border=True, key="map_panel"):
-            st.subheader("Distribución territorial")
-
-            st.caption(
-                "Explora los hechos registrados por territorio."
-            )
-
-            st.segmented_control(
-                "Visualización del mapa",
-                options=["Hechos registrados", "Tasa poblacional"],
-                default="Hechos registrados",
-                label_visibility="collapsed",
-            )
-
-            show_labels = st.toggle(
-                "Mostrar etiquetas",
-                value=True,
-            )
-
-            communities = load_communities()
-
-            map_data = communities[
-                communities["year"] == 2025
-            ].copy()
-
-            render_map(
-                df=map_data,
-                level="comunidades",
-                indicator="known_facts",
-                show_labels=show_labels,
-            )
-
-        with st.container(border=True, key="ranking_panel"):
-            st.subheader("Ranking territorial")
-
-            render_placeholder("Top 5 territorios", 180)
-
-    # COLUMNA CENTRAL
-    with analysis_col:
-
-        metric_1, metric_2, metric_3 = st.columns(3)
-
-        with metric_1:
-            with st.container(border=True):
-                st.metric("Hechos conocidos", "—")
-
-        with metric_2:
-            with st.container(border=True):
-                st.metric("Variación anual", "—")
-
-        with metric_3:
-            with st.container(border=True):
-                st.metric("Esclarecimiento", "—")
-
-        with st.container(border=True, key="timeline_panel"):
-            st.subheader("Cronología y contexto")
-
-            st.caption(
-                "Acontecimientos, legislación y contexto social."
-            )
-
-            st.select_slider(
-                "Año de contexto",
-                options=list(range(2014, 2026)),
-                value=2025,
-                label_visibility="collapsed",
-            )
-
-            render_placeholder("Acontecimientos destacados", 150)
-
-            st.page_link(
-                "frontend/views/resources.py",
-                label="Ver línea de tiempo completa",
-            ) if False else st.caption(
-                "Ver línea de tiempo completa →"
-            )
-
-        with st.container(border=True, key="evolution_panel"):
-            st.subheader("Evolución histórica")
-
-            st.pills(
-                "Series",
-                options=[
-                    "Conocidos",
-                    "Esclarecidos",
-                    "Victimizaciones",
-                ],
-                selection_mode="multi",
-                default=["Conocidos"],
-                label_visibility="collapsed",
-            )
-
-            render_placeholder("Gráfico de evolución temporal", 235)
-
-        with st.container(border=True, key="political_preview"):
-            st.subheader("Contexto político")
-
-            st.caption(
-                "Explora los periodos de gobierno y la evolución "
-                "de los hechos registrados."
-            )
-
-            st.caption(
-                "La coincidencia temporal no implica causalidad."
-            )
-
-            st.caption("Explorar contexto político →")
-
-    # COLUMNA DERECHA
+    render_header('Hechos de odio registrados en España','Explora la evolución, distribución territorial y contexto de los hechos de odio por orientación sexual e identidad de género.')
+    map_col, analysis_col, filters_col=st.columns([4.5,4,2.1],gap='medium')
     with filters_col:
-
-        with st.container(border=True, key="filters_panel"):
-            st.subheader("Filtros")
-
-            st.markdown("**Periodo de consulta**")
-
-            start_col, end_col = st.columns(2)
-
-            with start_col:
-                start_year = st.selectbox(
-                    "Desde",
-                    list(range(2014, 2026)),
-                    index=11,
-                )
-
-            with end_col:
-                end_year = st.selectbox(
-                    "Hasta",
-                    list(range(start_year, 2026)),
-                    index=2025 - start_year,
-                )
-
-            with st.expander("Personalizar años"):
-                st.multiselect(
-                    "Años incluidos",
-                    options=list(range(start_year, end_year + 1)),
-                    default=list(range(start_year, end_year + 1)),
-                )
-
-            st.divider()
-
-            st.selectbox(
-                "Ámbito territorial",
-                [
-                    "España (total)",
-                    "Andalucía",
-                    "Aragón",
-                    "Asturias",
-                    "Cantabria",
-                    "Castilla-La Mancha",
-                    "Castilla y León",
-                    "Cataluña",
-                    "Ceuta",
-                    "Comunidad de Madrid",
-                    "Comunidad Valenciana",
-                    "Extremadura",
-                    "Galicia",
-                    "Islas Baleares",
-                    "Islas Canarias",
-                    "La Rioja",
-                    "Melilla",
-                    "Murcia",
-                    "Navarra",
-                    "País Vasco",
-                ],
-            )
-
-            st.selectbox(
-                "Indicador estadístico",
-                [
-                    "Hechos conocidos",
-                    "Hechos esclarecidos",
-                    "Victimizaciones",
-                    "Cociente de esclarecimiento",
-                ],
-            )
-
-            st.divider()
-
-            st.toggle(
-                "Predicción 2026",
-                help=(
-                    "Estimación experimental mediante Random Forest. "
-                    "MAE de evaluación en 2025: 5,74 hechos "
-                    "por comunidad autónoma."
-                ),
-            )
-
-        with st.container(border=True, key="notice_panel"):
-            st.markdown("**Aviso metodológico**")
-
-            st.caption(
-                "Los hechos registrados no representan toda "
-                "la discriminación existente."
-            )
-
-            st.caption(
-                "Un mayor número de registros no implica "
-                "necesariamente un mayor riesgo individual."
-            )
+        filters=render_filters()
+        with st.container(border=True,key='notice_panel'):
+            st.markdown('**Aviso metodológico**')
+            st.caption('Los hechos registrados no representan toda la discriminación. Los recuentos absolutos no miden el riesgo individual.')
+            if st.button('Fuentes y metodología',key='home_methodology',width='stretch'):
+                st.switch_page(st.Page(render_resources,title='Contexto y recursos',url_path='recursos'))
+    years=filters['years']
+    if not years: return
+    territory=filters['territory']; indicator=filters['indicator']; label=filters['indicator_label']; mode=filters['forecast_mode']
+    national=territory==NATIONAL
+    try:
+        communities=load_communities()
+        history=load_national() if national else communities[communities.territory==territory].copy()
+        if mode: forecast=load_forecast()
+        elif not national: provinces=load_provinces()
+    except (OSError,ValueError) as exc:
+        st.error(f'No se han podido cargar los datos: {exc}')
+        return
+    level='comunidades'; top_n=5 if national else 0; forecast_value=None
+    if mode:
+        selected=forecast if national else forecast[forecast.territory==territory]
+        if selected.empty:
+            st.warning('No hay estimación para este territorio.'); return
+        map_data=selected.copy()
+        forecast_value=selected.prediction.sum(min_count=1)
+        previous=selected.last_known_facts.sum(min_count=1)
+        change=calculate_variation(forecast_value,previous)
+        metrics=[('Hechos estimados',fmt(forecast_value),'2026 · experimental'),('Variación estimada',fmt(change,True),'2025 → 2026'),('Territorios al alza',f'{(selected.predicted_change>0.5).sum()}/{len(selected)}','Umbral: > 0,5 hechos')] if national else [('Hechos estimados',fmt(forecast_value),'2026 · experimental'),('Variación estimada',fmt(change,True),'2025 → 2026'),('Hechos conocidos',fmt(previous),'Referencia 2025')]
+        if national:
+            history=communities.groupby('year',as_index=False)[['known_facts']].sum(min_count=1)
+    else:
+        selected=filter_years(history,years)
+        if selected.empty: st.warning('No hay datos para esta consulta.'); return
+        summary=aggregate_by_territory(selected).iloc[0]
+        current=max(years); previous=min(years) if len(years)>1 else current-1
+        change=calculate_variation(value_at(history,current),value_at(history,previous))
+        metrics=[('Hechos conocidos',fmt(summary.known_facts),'Años incluidos'),('Variación',fmt(change,True),f'{previous} → {current}'),('Esclarecimiento',fmt(summary.clearance_rate,True),'Cociente de registros')]
+        if national:
+            map_data=aggregate_by_territory(filter_years(communities,years))
+        else:
+            p=add_territory_codes(filter_years(provinces,years),'provincias')
+            p=p[p.territory_code.str.startswith(COMMUNITY_CODES[territory][:4])]
+            if p.territory.nunique()>1 and indicator!='victimizations':
+                level='provincias'; top_n=3; map_data=aggregate_by_territory(p)
+            else: map_data=aggregate_by_territory(selected)
+    with map_col:
+        with st.container(border=True,key='map_panel'):
+            st.subheader('Distribución territorial')
+            period=str(years[0]) if len(years)==1 else f'{min(years)}–{max(years)} · {len(years)} años incluidos'
+            st.caption(f'{display_name(territory)} · {period}')
+            st.caption('Valores absolutos · tasa poblacional pendiente de datos compatibles' if indicator!='clearance_rate' else 'Cociente porcentual de registros')
+            show_labels=st.toggle('Mostrar etiquetas',value=True,key='home_map_labels')
+            if mode:
+                st.caption('Estimación experimental por comunidad; no existe predicción provincial.')
+            elif not national and indicator=='victimizations':
+                st.caption('No hay desglose provincial de victimizaciones en Gold.')
+            render_map(map_data,level=level,indicator=indicator,indicator_label=label,show_labels=show_labels)
+        if top_n:
+            with st.container(border=True,key='ranking_panel'):
+                st.subheader('Ranking territorial')
+                st.caption(f'Top {top_n} · {label}')
+                rank=get_ranking(map_data,indicator,top_n)
+                for i,row in enumerate(rank.itertuples(index=False),1):
+                    a,b=st.columns([4,1])
+                    with a: st.markdown(f'**{i}.** {display_name(row.territory)}')
+                    with b: st.markdown(f'**{fmt(getattr(row,indicator),indicator=="clearance_rate")}**')
+                if rank.empty: st.caption('Sin datos.')
+    with analysis_col:
+        for col,(title,value,caption) in zip(st.columns(3),metrics):
+            with col:
+                with st.container(border=True):
+                    st.metric(title,value); st.caption(caption)
+        if mode:
+            st.caption('MAE 5,74 en test 2025 (v1). El modelo final v2 aún no está evaluado en 2026. Sin intervalos calibrados.')
+        with st.container(border=True,key='timeline_panel'):
+            st.subheader('Cronología y contexto')
+            st.caption('Acontecimientos nacionales documentados')
+            year=st.selectbox('Año de contexto',years,index=len(years)-1,key='home_context_year') if len(years)>1 else years[0]
+            render_events(year)
+            if st.button('Ver cronología completa',key='home_resources',width='stretch'):
+                st.switch_page(st.Page(render_resources,title='Contexto y recursos',url_path='recursos'))
+        with st.container(border=True,key='evolution_panel'):
+            st.subheader('Evolución histórica')
+            if mode:
+                chart_years=list(range(2014,2026)); series=['Conocidos']
+                if national: st.caption('Histórico autonómico agregado para comparar con la estimación agregada.')
+            else:
+                chart_years=years
+                series=st.pills('Series',['Conocidos','Esclarecidos','Victimizaciones'],selection_mode='multi',default=['Conocidos'],label_visibility='collapsed',key='home_evolution_series')
+            render_evolution_chart(history,chart_years,series,forecast=forecast_value)
+        with st.container(border=True,key='political_preview'):
+            st.subheader('Contexto político')
+            st.caption('Consulta la presidencia nacional junto a la evolución histórica. La coincidencia temporal no implica causalidad.')
+            if st.button('Explorar contexto político',key='home_political',width='stretch'):
+                st.switch_page(st.Page(render_political_context,title='Contexto político',url_path='contexto-politico'))

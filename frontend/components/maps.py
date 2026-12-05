@@ -1,4 +1,6 @@
+
 import geopandas as gpd
+import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
@@ -13,6 +15,19 @@ COLOR_SCALE = [
     [0.75, "#A65C59"],
     [1.00, "#550000"],
 ]
+
+CANARY_CODE = "34050000000"
+
+SHORT_NAMES = {
+    "Principado de Asturias": "Asturias",
+    "Comunidad de Madrid": "Madrid",
+    "Comunidad Foral de Navarra": "Navarra",
+    "Región de Murcia": "Murcia",
+    "Ciudad Autónoma de Ceuta": "Ceuta",
+    "Ciudad Autónoma de Melilla": "Melilla",
+    "Cataluña/Catalunya": "Cataluña",
+    "País Vasco/Euskadi": "País Vasco",
+}
 
 
 @st.cache_data
@@ -38,6 +53,88 @@ def get_label_positions(level):
             "latitude",
         ]
     ]
+
+
+def add_map_traces(
+    fig,
+    data,
+    geojson,
+    indicator,
+    indicator_label,
+    show_labels,
+    max_value,
+    geo="geo",
+):
+
+    if data.empty:
+        return
+
+    # Formato según el indicador seleccionado
+    value_format = (
+        ",.2f" if indicator == "clearance_rate"
+        else ",.0f"
+    )
+
+    suffix = "%" if indicator == "clearance_rate" else ""
+
+    fig.add_trace(
+        go.Choropleth(
+            geo=geo,
+            geojson=geojson,
+            locations=data["territory_code"],
+            featureidkey="properties.territory_code",
+            z=data[indicator],
+            text=data["territory_name"],
+            coloraxis="coloraxis",
+            marker_line_color="#FFFFFF",
+            marker_line_width=0.8,
+            hovertemplate=(
+                "<b>%{text}</b><br>"
+                + indicator_label
+                + ": %{z:" + value_format + "}" + suffix
+                + "<extra></extra>"
+            ),
+        )
+    )
+
+    # Etiquetas territoriales
+    if show_labels:
+
+        names = data["territory_name"].replace(
+            SHORT_NAMES
+        )
+
+        labels = [
+            f"{name}<br>{value:{value_format}}{suffix}"
+            if pd.notna(value)
+            else f"{name}<br>Sin datos"
+            for name, value in zip(
+                names,
+                data[indicator],
+            )
+        ]
+
+        fig.add_trace(
+            go.Scattergeo(
+                geo=geo,
+                lon=data["longitude"],
+                lat=data["latitude"],
+                text=labels,
+                mode="text",
+                textfont=dict(
+                    size=10 if geo == "geo2" else 11,
+                    color=[
+                        "#FFFFFF"
+                        if pd.notna(value)
+                        and value >= max_value * 0.65
+                        else "#302323"
+                        for value in data[indicator]
+                    ],
+                ),
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
 
 
 def render_map(
@@ -66,25 +163,138 @@ def render_map(
             "Existen territorios sin geometría asociada."
         )
 
+    if data.empty:
+        st.info("No hay datos disponibles para el mapa.")
+        return
+
+    max_value = data[indicator].max()
+
+    if pd.isna(max_value) or max_value <= 0:
+        max_value = 1
+
+    # Determinar si estamos visualizando toda España
+    is_full_spain = (
+        level == "comunidades"
+        and len(data) == 19
+    )
+
+    # Separar Canarias únicamente en la vista nacional
+    if is_full_spain:
+
+        canary_data = data[
+            data["territory_code"] == CANARY_CODE
+        ].copy()
+
+        mainland_data = data[
+            data["territory_code"] != CANARY_CODE
+        ].copy()
+
+    else:
+
+        mainland_data = data.copy()
+        canary_data = data.iloc[0:0].copy()
+
     fig = go.Figure()
 
-    fig.add_trace(
-        go.Choropleth(
+    # Mapa principal
+    add_map_traces(
+        fig=fig,
+        data=mainland_data,
+        geojson=geojson,
+        indicator=indicator,
+        indicator_label=indicator_label,
+        show_labels=show_labels,
+        max_value=max_value,
+        geo="geo",
+    )
+
+    # Recuadro de Canarias
+    if not canary_data.empty:
+
+        add_map_traces(
+            fig=fig,
+            data=canary_data,
             geojson=geojson,
-            locations=data["territory_code"],
-            featureidkey="properties.territory_code",
-            z=data[indicator],
-            text=data["territory_name"],
+            indicator=indicator,
+            indicator_label=indicator_label,
+            show_labels=show_labels,
+            max_value=max_value,
+            geo="geo2",
+        )
+
+    # Estilo geográfico compartido
+    geo_style = dict(
+        projection_type="mercator",
+        showland=True,
+        landcolor="#E9E1D6",
+        showcountries=False,
+        showocean=True,
+        oceancolor="#FAF5EE",
+        showcoastlines=False,
+        showframe=False,
+        bgcolor="#FAF5EE",
+        resolution=50,
+    )
+
+    # Vista nacional: conservar encuadre fijo
+    if is_full_spain:
+
+        fig.update_layout(
+            geo=dict(
+                **geo_style,
+                projection_scale=1,
+                fitbounds=False,
+                lataxis_range=[35, 44.5],
+                lonaxis_range=[-10, 5],
+                domain=dict(
+                    x=[0, 1],
+                    y=[0.13, 1],
+                ),
+            )
+        )
+
+    # Vista territorial: zoom automático
+    else:
+
+        fig.update_layout(
+            geo=dict(
+                **geo_style,
+                fitbounds="locations",
+                domain=dict(
+                    x=[0, 1],
+                    y=[0.13, 1],
+                ),
+            )
+        )
+
+    # Posición y encuadre de Canarias
+    if not canary_data.empty:
+
+        fig.update_layout(
+            geo2=dict(
+                **{
+                    **geo_style,
+                    "showframe": True,
+                },
+                projection_scale=1,
+                fitbounds=False,
+                framecolor="#D8CCC2",
+                framewidth=1,
+                lataxis_range=[27.4, 29.6],
+                lonaxis_range=[-18.5, -13.1],
+                domain=dict(
+                    x=[0.02, 0.34],
+                    y=[0.01, 0.20],
+                ),
+            )
+        )
+
+    # Escala de colores común
+    fig.update_layout(
+        coloraxis=dict(
             colorscale=COLOR_SCALE,
-            zmin=0,
-            marker_line_color="#FFFFFF",
-            marker_line_width=0.8,
-            hovertemplate=(
-                "<b>%{text}</b><br>"
-                + indicator_label
-                + ": %{z:,.2f}"
-                + "<extra></extra>"
-            ),
+            cmin=0,
+            cmax=max_value,
             colorbar=dict(
                 orientation="h",
                 title=dict(
@@ -95,96 +305,35 @@ def render_map(
                 len=0.85,
                 x=0.5,
                 xanchor="center",
-                y=-0.08,
+                y=-0.04,
+                yanchor = "top",
                 tickfont=dict(size=10),
+                ticksuffix=(
+                    "%" if indicator == "clearance_rate"
+                    else ""
+                ),
                 outlinewidth=0,
             ),
-        )
-    )
-
-    if show_labels:
-
-        short_names = {
-            "Principado de Asturias": "Asturias",
-            "Comunidad de Madrid": "Madrid",
-            "Comunidad Foral de Navarra": "Navarra",
-            "Región de Murcia": "Murcia",
-            "Ciudad Autónoma de Ceuta": "Ceuta",
-            "Ciudad Autónoma de Melilla": "Melilla",
-            "Cataluña/Catalunya": "Cataluña",
-            "País Vasco/Euskadi": "País Vasco",
-        }
-
-        data["label"] = data["territory_name"].replace(
-            short_names
-        )
-
-        labels = [
-            f"{name}<br>{value:,.0f}"
-            if value == value else f"{name}<br>Sin datos"
-            for name, value in zip(
-                data["label"],
-                data[indicator],
-            )
-        ]
-
-        fig.add_trace(
-            go.Scattergeo(
-                lon=data["longitude"],
-                lat=data["latitude"],
-                text=labels,
-                mode="text",
-                textfont=dict(
-                    size=11,
-                    color=[
-                        "#FFFFFF"
-                        if value >= data[indicator].max() * 0.65
-                        else "#302323"
-                        for value in data[indicator]
-                    ],
-                ),
-                hoverinfo="skip",
-                showlegend=False,
-            )
-        )
-
-    fig.update_geos(
-        projection_type="mercator",
-        projection_scale=1,
-        fitbounds=False,
-        lataxis_range=[35, 44.5],
-        lonaxis_range=[-10, 5],
-        showland=True,
-        landcolor="#E9E1D6",
-        showcountries=False,
-        countrycolor="#FFFFFF",
-        showocean=True,
-        oceancolor="#FAF5EE",
-        showcoastlines=False,
-        coastlinecolor="#D8CCC2",
-        showframe=False,
-        bgcolor="#FAF5EE",
-        resolution=50,
-    )
-
-    fig.update_layout(
-        height=470,
-        margin=dict(l=0, r=0, t=10, b=35),
+        ),
+        height=550,
+        margin=dict(l=0, r=0, t=0, b=65),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
             family="Arial",
             color="#302323",
         ),
-        dragmode="pan",
+        dragmode=False,
     )
 
+    # Desactivar desplazamiento y zoom manual
     st.plotly_chart(
-    fig,
-    width="stretch",
-    config={
-        "displaylogo": False,
-        "displayModeBar": False,
-        "scrollZoom": True,
-    },
-)
+        fig,
+        width="stretch",
+        config={
+            "displaylogo": False,
+            "displayModeBar": False,
+            "scrollZoom": False,
+            "doubleClick": False,
+        },
+    )

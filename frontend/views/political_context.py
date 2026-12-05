@@ -1,65 +1,34 @@
 import streamlit as st
-
 from frontend.components.header import render_header
-from frontend.components.placeholders import render_placeholder
+from frontend.components.filters import NATIONAL, display_name
+from frontend.components.charts import render_evolution_chart
+from frontend.services.data_loader import load_national, load_communities
+from frontend.services.territories import COMMUNITY_CODES
 
+SOURCE='https://www.lamoncloa.gob.es/presidente/presidentes-desde-1823/Paginas/index.aspx'
 
 def render_political_context():
-
-    render_header(
-        title="Contexto político y periodos de gobierno",
-        subtitle=(
-            "Consulta la evolución de los hechos registrados "
-            "junto con los periodos de gobierno."
-        ),
-    )
-
-    map_col, analysis_col = st.columns([1, 2], gap="medium")
-
-    with map_col:
-
+    render_header('Contexto político y periodos de gobierno','Consulta la evolución de los registros junto al contexto institucional nacional.')
+    left,right=st.columns([1,2],gap='medium')
+    with left:
         with st.container(border=True):
-            st.subheader("Gobiernos autonómicos")
-            render_placeholder("Mapa político de España", 450)
-
+            st.subheader('Presidencia del Gobierno de España')
+            st.markdown('**PP · Mariano Rajoy**')
+            st.caption('21/12/2011 – 01/06/2018')
+            st.markdown('**PSOE · Pedro Sánchez**')
+            st.caption('Desde 02/06/2018, dentro del periodo histórico consultado hasta 2025.')
+            st.markdown(f'[Fuente: La Moncloa]({SOURCE})')
+            st.caption('Se identifica el partido de la presidencia, no la composición completa de cada gabinete.')
+        st.info('Los periodos de gobiernos autonómicos aún no están incorporados. No se muestra un mapa político sin datos verificados.')
+    with right:
         with st.container(border=True):
-            st.subheader("Distribución territorial")
-            render_placeholder("Composición de gobiernos", 150)
-
-    with analysis_col:
-
-        with st.container(border=True):
-
-            period_col, territory_col = st.columns(2)
-
-            with period_col:
-                st.slider(
-                    "Periodo de consulta",
-                    min_value=2014,
-                    max_value=2025,
-                    value=(2014, 2025),
-                )
-
-            with territory_col:
-                st.selectbox(
-                    "Ámbito territorial",
-                    ["España (total)"],
-                )
-
-        with st.container(border=True):
-            st.subheader("Evolución por periodos de gobierno")
-
-            render_placeholder(
-                "Gráfico histórico con periodos políticos",
-                350,
-            )
-
-        with st.container(border=True):
-            st.subheader("Cambios de gobierno")
-            render_placeholder("Cronología institucional", 120)
-
-        st.info(
-            "La coincidencia temporal no implica causalidad. "
-            "Los datos políticos se muestran exclusivamente "
-            "como contexto y no forman parte del modelo predictivo."
-        )
+            a,b=st.columns(2)
+            with a:
+                start,end=st.slider('Periodo',2014,2025,(2014,2025),key='political_years')
+            with b:
+                territory=st.selectbox('Territorio',[NATIONAL,*sorted(COMMUNITY_CODES,key=display_name)],format_func=display_name,key='political_territory')
+            df=load_national() if territory==NATIONAL else load_communities().query('territory == @territory')
+            st.subheader('Hechos conocidos y presidencia nacional')
+            st.caption('Azul: presidencia PP · Rosa: presidencia PSOE. Los puntos representan totales anuales, situados en julio solo para visualización.')
+            render_evolution_chart(df,list(range(start,end+1)),['Conocidos'],government=True,key='political_chart')
+        st.warning('La coincidencia temporal no implica causalidad. No se atribuyen los hechos de un año a un gobierno ni se utilizan estas variables en el modelo predictivo.')
