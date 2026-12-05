@@ -71,7 +71,8 @@ def add_map_traces(
 
     # Formato según el indicador seleccionado
     value_format = (
-        ",.2f" if indicator == "clearance_rate"
+        ",.2f"
+        if indicator in {"clearance_rate", "population_rate"}
         else ",.0f"
     )
 

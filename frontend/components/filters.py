@@ -10,7 +10,7 @@ def display_name(name):
     return NAMES.get(name, name.title())
 
 def reset_filters():
-    for key, value in {'eq_start': 2025, 'eq_end': 2025, 'eq_excluded': [], 'eq_territory': NATIONAL, 'eq_indicator': 'Hechos conocidos', 'eq_forecast': False}.items():
+    for key, value in {'eq_start': 2014, 'eq_end': 2025, 'eq_excluded': [], 'eq_territory': NATIONAL, 'eq_indicator': 'Hechos conocidos', 'eq_forecast': False}.items():
         st.session_state[key] = value
 
 def change_start():

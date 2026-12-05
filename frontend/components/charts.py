@@ -4,7 +4,7 @@ import streamlit as st
 
 SERIES_CONFIG = {'Conocidos': ('known_facts', 'Hechos conocidos', '#550000'), 'Esclarecidos': ('cleared_facts', 'Hechos esclarecidos', '#7C3C3C'), 'Victimizaciones': ('victimizations', 'Victimizaciones', '#D58D82')}
 
-def render_evolution_chart(df, years, selected_series, forecast=None, government=False, key='home_evolution_chart'):
+def render_evolution_chart(df, years, selected_series, forecast=None, government=False, key='home_evolution_chart', periods=None, party_colors=None):
     if not years or not selected_series:
         st.info('Selecciona al menos un año y una serie.')
         return
@@ -25,11 +25,13 @@ def render_evolution_chart(df, years, selected_series, forecast=None, government
         return
     if government:
         # Las fechas de presidencia se muestran como contexto, no como reparto de los hechos.
-        for start, end, color, label in [('2014-01-01','2018-06-02','#3069A5','Presidencia PP'),('2018-06-02','2026-01-01','#B83343','Presidencia PSOE')]:
+        bands = [] if periods is None else [(r.start_date,r.end_date,(party_colors or {}).get(r.party,'#B9B0A8'),r.party) for r in periods.itertuples(index=False)]
+        for start, end, color, label in bands:
             left=max(pd.Timestamp(start),pd.Timestamp(f'{min(years)}-01-01'))
             right=min(pd.Timestamp(end),pd.Timestamp(f'{max(years)+1}-01-01'))
             if left < right:
-                fig.add_vrect(x0=left,x1=right,fillcolor=color,opacity=.12,line_width=0,layer='below')
+                fig.add_vrect(x0=left,x1=right,fillcolor=color,opacity=.20,line_width=0,layer='below')
+                fig.add_trace(go.Scatter(x=[None],y=[None],mode='markers',marker=dict(color=color,size=10,symbol='square'),name=label,hoverinfo='skip',showlegend=True))
         fig.update_xaxes(range=[f'{min(years)}-01-01',f'{max(years)+1}-01-01'],dtick='M12',tickformat='%Y',tick0=f'{min(years)}-07-01',hoverformat='%Y')
     else:
         fig.update_xaxes(tickmode='linear',dtick=1,tickformat='d',range=[min(years)-.3,(2026 if forecast is not None else max(years))+.3])

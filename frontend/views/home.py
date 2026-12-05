@@ -7,7 +7,7 @@ from frontend.components.charts import render_evolution_chart
 from frontend.services.data_loader import load_national, load_communities, load_provinces, load_forecast
 from frontend.services.territories import COMMUNITY_CODES, add_territory_codes
 from frontend.services.aggregations import filter_years, aggregate_by_territory, calculate_variation, get_ranking
-from frontend.views.resources import render_events, render_resources
+from frontend.views.resources import render_events, render_resources, load_context
 from frontend.views.political_context import render_political_context
 
 
@@ -76,7 +76,24 @@ def render_home():
             st.subheader('Distribución territorial')
             period=str(years[0]) if len(years)==1 else f'{min(years)}–{max(years)} · {len(years)} años incluidos'
             st.caption(f'{display_name(territory)} · {period}')
-            st.caption('Valores absolutos · tasa poblacional pendiente de datos compatibles' if indicator!='clearance_rate' else 'Cociente porcentual de registros')
+            rate_allowed = indicator != 'clearance_rate'
+            if rate_allowed:
+                unit = st.radio('Unidad', ['Recuentos', 'Por 100.000 habitantes'], horizontal=True, key='home_unit')
+                if unit == 'Por 100.000 habitantes':
+                    # No hay población provincial: usar la comunidad completa.
+                    if level == 'provincias':
+                        level='comunidades'; top_n=0
+                        map_data=aggregate_by_territory(selected)
+                        st.caption('Tasa autonómica: población provincial no disponible.')
+                    population=load_context('population')
+                    denominators=(population[population.year.isin(years)].groupby('territory',as_index=False).population.sum())
+                    map_data=map_data.merge(denominators,on='territory',how='left',validate='one_to_one')
+                    map_data['population_rate']=map_data[indicator]/map_data.population.where(map_data.population>0)*100000
+                    indicator='population_rate'; label='Tasa por 100.000 habitantes'
+                    st.caption('Tasa anual ponderada por población. Las tarjetas conservan los recuentos.')
+                    if mode: st.caption('Tasa estimada con población de 2026.')
+            else:
+                st.caption('Cociente porcentual de registros')
             show_labels=st.toggle('Mostrar etiquetas',value=True,key='home_map_labels')
             if mode:
                 st.caption('Estimación experimental por comunidad; no existe predicción provincial.')
@@ -91,7 +108,7 @@ def render_home():
                 for i,row in enumerate(rank.itertuples(index=False),1):
                     a,b=st.columns([4,1])
                     with a: st.markdown(f'**{i}.** {display_name(row.territory)}')
-                    with b: st.markdown(f'**{fmt(getattr(row,indicator),indicator=="clearance_rate")}**')
+                    with b: st.markdown(f'**{(f"{getattr(row,indicator):.2f}".replace(".",",") if indicator=="population_rate" else fmt(getattr(row,indicator),indicator=="clearance_rate"))}**')
                 if rank.empty: st.caption('Sin datos.')
     with analysis_col:
         for col,(title,value,caption) in zip(st.columns(3),metrics):
@@ -102,9 +119,9 @@ def render_home():
             st.caption('MAE 5,74 en test 2025 (v1). El modelo final v2 aún no está evaluado en 2026. Sin intervalos calibrados.')
         with st.container(border=True,key='timeline_panel'):
             st.subheader('Cronología y contexto')
-            st.caption('Acontecimientos nacionales documentados')
+            st.caption('Acontecimientos nacionales y autonómicos documentados')
             year=st.selectbox('Año de contexto',years,index=len(years)-1,key='home_context_year') if len(years)>1 else years[0]
-            render_events(year)
+            render_events(year, territory=territory, limit=3)
             if st.button('Ver cronología completa',key='home_resources',width='stretch'):
                 st.switch_page(st.Page(render_resources,title='Contexto y recursos',url_path='recursos'))
         with st.container(border=True,key='evolution_panel'):
@@ -118,6 +135,6 @@ def render_home():
             render_evolution_chart(history,chart_years,series,forecast=forecast_value)
         with st.container(border=True,key='political_preview'):
             st.subheader('Contexto político')
-            st.caption('Consulta la presidencia nacional junto a la evolución histórica. La coincidencia temporal no implica causalidad.')
+            st.caption('Consulta las presidencias nacionales y autonómicas junto a la evolución histórica. La coincidencia temporal no implica causalidad.')
             if st.button('Explorar contexto político',key='home_political',width='stretch'):
                 st.switch_page(st.Page(render_political_context,title='Contexto político',url_path='contexto-politico'))
