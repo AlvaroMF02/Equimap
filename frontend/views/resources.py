@@ -10,7 +10,7 @@ def load_context(name):
     return pd.read_csv(Path(__file__).resolve().parents[2] / 'data' / 'context' / f'{name}.csv')
 
 
-def render_events(year=None, category=None, territory=None, limit=None):
+def render_events(year=None, category=None, territory=None, limit=None, compact = False):
     events=load_context('events').copy()
     events['date']=pd.to_datetime(events.date)
     if year is not None: events=events[events.date.dt.year==year]
@@ -20,11 +20,23 @@ def render_events(year=None, category=None, territory=None, limit=None):
     if limit is not None: events=events.head(limit)
     if events.empty: st.caption('No hay acontecimientos recopilados para esta selección. No implica que no ocurrieran.')
     for row in events.itertuples(index=False):
-        st.markdown(f'**{row.date:%d/%m/%Y} · {row.title}**')
-        st.caption(f'{row.category} · {display_name(row.territory)}')
-        st.write(row.description)
-        st.markdown(f'[{row.source}]({row.url})')
-        st.divider()
+
+        if compact:
+            st.markdown(
+                f'**{row.date:%d/%m/%Y} · {row.title}**  \n'
+                f'{row.description}  \n'
+                f'[{row.source}]({row.url})'
+            )
+            st.caption(
+                f'{row.category} · {display_name(row.territory)}'
+            )
+
+        else:
+            st.markdown(f'**{row.date:%d/%m/%Y} · {row.title}**')
+            st.caption(f'{row.category} · {display_name(row.territory)}')
+            st.write(row.description)
+            st.markdown(f'[{row.source}]({row.url})')
+            st.divider()
 
 def render_resources():
     render_header('Contexto y recursos','Acontecimientos, fuentes y metodología de EquiMap.')

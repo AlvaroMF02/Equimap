@@ -17,12 +17,19 @@
     background-color: var(--cream);
 }
 
-.block-container {
+/* .block-container {
     max-width: 1800px;
     padding-top: 3.8rem;
     padding-bottom: 2rem;
-    padding-left: 2rem;
-    padding-right: 2rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
+} */
+.block-container {
+    max-width: 100%;
+    padding-top: 0;
+    padding-bottom: 1rem;
+    padding-left: 1rem;
+    padding-right: 1rem;
 }
 
 /* Navegación superior */
@@ -216,7 +223,7 @@ hr {
 
 .st-key-equimap_header {
     background-color: var(--primary);
-    width: calc(100% + 4rem) !important;
+    width: calc(100% + 2rem) !important;
     max-width: none !important;
     margin-left: calc(50% - 50vw);
     padding: 10px 24px;
@@ -413,4 +420,71 @@ hr {
 
 .st-key-map_controls button[aria-pressed="false"]:hover {
     background-color: var(--cream-secondary) !important;
+}
+
+
+/* Separación entre bloques */
+[data-testid="stVerticalBlock"] {
+    gap: 0.6rem;
+}
+
+/* Tarjetas de indicadores */
+
+[class*="st-key-metric_"] {
+    padding: 8px 12px !important;
+}
+
+[class*="st-key-metric_"] [data-testid="stVerticalBlock"] {
+    gap: 2px !important;
+}
+
+[class*="st-key-metric_"] [data-testid="stMetric"] {
+    gap: 0 !important;
+}
+
+/* Cronología compacta */
+
+.st-key-timeline_panel [data-testid="stVerticalBlock"] {
+    gap: 6px;
+}
+
+/* Enlace superior */
+
+.st-key-timeline_link a {
+    padding: 0 !important;
+    background: transparent !important;
+    justify-content: flex-end;
+}
+
+.st-key-timeline_link a * {
+    font-size: 12px !important;
+    color: var(--primary) !important;
+    text-decoration: underline;
+}
+
+/* Botones de años */
+
+.st-key-timeline_panel button {
+    border-radius: 20px !important;
+    min-height: 28px !important;
+    padding: 2px 12px !important;
+}
+
+.st-key-timeline_panel button[aria-pressed="true"] {
+    background-color: var(--primary) !important;
+    color: var(--cream) !important;
+}
+
+.st-key-timeline_panel button[aria-pressed="true"] * {
+    color: var(--cream) !important;
+}
+
+.st-key-timeline_panel button[aria-pressed="false"] {
+    background-color: var(--cream-secondary) !important;
+    border-color: var(--border) !important;
+}
+
+/* Grafica de evolucion */
+.st-key-evolution_panel [data-testid="stVerticalBlock"] {
+    gap: 6px;
 }

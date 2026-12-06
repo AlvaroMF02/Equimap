@@ -1,5 +1,6 @@
 import pandas as pd
 import streamlit as st
+import plotly.graph_objects as go
 from frontend.components.header import render_header
 from frontend.components.maps import render_map
 from frontend.components.filters import render_filters, display_name, NATIONAL
@@ -24,12 +25,12 @@ def value_at(df, year):
 
 def render_home():
     #render_header('Hechos de odio registrados en España','Explora la evolución, distribución territorial y contexto de los hechos de odio por orientación sexual e identidad de género.')
-    map_col, analysis_col, filters_col=st.columns([4.5,4,2.1],gap='medium')
+    map_col, analysis_col, filters_col=st.columns([3.5,4,2.1],gap='small')
     with filters_col:
         filters=render_filters()
         with st.container(border=True,key='notice_panel'):
             st.markdown('**Aviso metodológico**')
-            st.caption('Los hechos registrados no representan toda la discriminación. Los recuentos absolutos no miden el riesgo individual.')
+            st.caption('Los hechos registrados reflejan solo una parte de la discriminación y la violencia hacia la comunidad LGTB, ya que muchos casos no se denuncian o no llegan a registrarse. Los rankings entre territorios no deben interpretarse como un indicador del riesgo individual de sufrir un hecho de odio.')
             if st.button('Fuentes y metodología',key='home_methodology',width='stretch'):
                 st.switch_page(st.Page(render_resources,title='Contexto y recursos',url_path='recursos'))
     years=filters['years']
@@ -102,7 +103,7 @@ def render_home():
                             key='home_map_unit'
                         )
                     else:
-                        st.caption('Cociente porcentual de registros')
+                        st.caption('Cociente de esclarecimientos')
 
                 with labels_col:
                     show_labels = st.toggle(
@@ -147,8 +148,6 @@ def render_home():
 
                 if mode:
                     st.caption('Tasa estimada con población de 2026.')
-            else:
-                st.caption('Cociente porcentual de registros')
             if mode:
                 st.caption('Estimación experimental por comunidad; no existe predicción provincial.')
             elif not national and indicator=='victimizations':
@@ -166,29 +165,134 @@ def render_home():
                 )
             )
         if top_n:
-            with st.container(border=True,key='ranking_panel'):
-                st.subheader('Ranking territorial')
-                st.caption(f'Top {top_n} · {label}')
-                rank=get_ranking(map_data,indicator,top_n)
-                for i,row in enumerate(rank.itertuples(index=False),1):
-                    a,b=st.columns([4,1])
-                    with a: st.markdown(f'**{i}.** {display_name(row.territory)}')
-                    with b: st.markdown(f'**{(f"{getattr(row,indicator):.2f}".replace(".",",") if indicator=="population_rate" else fmt(getattr(row,indicator),indicator=="clearance_rate"))}**')
-                if rank.empty: st.caption('Sin datos.')
+            with st.container(border=True, key='ranking_panel'):
+
+                st.subheader(f'Top 5 territorios por {label}')
+
+                rank = get_ranking(map_data, indicator, top_n)
+
+                if rank.empty:
+                    st.caption('Sin datos.')
+                else:
+                    colors = [
+                        '#550000',
+                        '#A65C59',
+                        '#C17870',
+                        '#D58D82',
+                        '#EAB9AA'
+                    ]
+
+                    names = rank['territory'].map(display_name)
+                    values = rank[indicator]
+
+                    labels = [
+                        f'{value:.2f}'.replace('.', ',')
+                        if indicator == 'population_rate'
+                        else fmt(value, indicator == 'clearance_rate')
+                        for value in values
+                    ]
+
+                    fig = go.Figure(go.Bar(
+                        x=values,
+                        y=names,
+                        orientation='h',
+                        marker_color=colors[:len(rank)],
+                        text=labels,
+                        textposition='outside',
+                        cliponaxis=False,
+                        hoverinfo='skip'
+                    ))
+
+                    fig.update_layout(
+                        height=23 * len(rank) + 10,
+                        margin=dict(l=0, r=35, t=5, b=5),
+                        paper_bgcolor='rgba(0,0,0,0)',
+                        plot_bgcolor='rgba(0,0,0,0)',
+                        bargap=0.25,
+                        showlegend=False,
+                        font=dict(
+                            family='Arial',
+                            size=12,
+                            color='#302323'
+                        ),
+                        xaxis=dict(
+                            visible=False,
+                            range=[0, max(values.max() * 1.2, 1)],
+                            fixedrange=True
+                        ),
+                        yaxis=dict(
+                            autorange='reversed',
+                            showgrid=False,
+                            fixedrange=True
+                        )
+                    )
+
+                    st.plotly_chart(
+                        fig,
+                        width='stretch',
+                        key='home_ranking_chart',
+                        config={'displayModeBar': False}
+                    )
     with analysis_col:
-        for col,(title,value,caption) in zip(st.columns(3),metrics):
+        for col, (title, value, caption) in zip(
+            st.columns(3, gap='small'), metrics
+        ):
             with col:
-                with st.container(border=True):
-                    st.metric(title,value); st.caption(caption)
+                with st.container(
+                    border=True,
+                    key=f'metric_{title.replace(" ", "_")}'
+                ):
+                    st.metric(title, value)
+                    st.caption(caption)
         if mode:
             st.caption('MAE 5,74 en test 2025 (v1). El modelo final v2 aún no está evaluado en 2026. Sin intervalos calibrados.')
-        with st.container(border=True,key='timeline_panel'):
-            st.subheader('Cronología y contexto')
-            st.caption('Acontecimientos nacionales y autonómicos documentados')
-            year=st.selectbox('Año de contexto',years,index=len(years)-1,key='home_context_year') if len(years)>1 else years[0]
-            render_events(year, territory=territory, limit=3)
-            if st.button('Ver cronología completa',key='home_resources',width='stretch'):
-                st.switch_page(st.Page(render_resources,title='Contexto y recursos',url_path='recursos'))
+        with st.container(border=True, key='timeline_panel'):
+
+            title_col, link_col = st.columns(
+                [1.3, 1],
+                gap='small',
+                vertical_alignment='center'
+            )
+
+            with title_col:
+                st.subheader('Cronología y contexto')
+
+            with link_col:
+                with st.container(key='timeline_link'):
+                    st.page_link(
+                        st.Page(
+                            render_resources,
+                            title='Contexto y recursos',
+                            url_path='recursos'
+                        ),
+                        label='Ver línea de tiempo completa →'
+                    )
+
+            st.caption(
+                'Acontecimientos nacionales y autonómicos documentados'
+            )
+
+            if len(years) > 1:
+                year = st.pills(
+                    'Año de contexto',
+                    sorted(years, reverse=True),
+                    selection_mode='single',
+                    default=max(years),
+                    label_visibility='collapsed',
+                    key='home_timeline_year'
+                )
+
+                if year not in years:
+                    year = max(years)
+            else:
+                year = years[0]
+
+            render_events(
+                year,
+                territory=territory,
+                limit=3,
+                compact=True
+            )
         with st.container(border=True,key='evolution_panel'):
             st.subheader('Evolución histórica')
             if mode:
