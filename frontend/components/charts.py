@@ -35,7 +35,7 @@ def render_evolution_chart(df, years, selected_series, forecast=None, government
         fig.update_xaxes(range=[f'{min(years)}-01-01',f'{max(years)+1}-01-01'],dtick='M12',tickformat='%Y',tick0=f'{min(years)}-07-01',hoverformat='%Y')
     else:
         fig.update_xaxes(tickmode='linear',dtick=1,tickformat='d',range=[min(years)-.3,(2026 if forecast is not None else max(years))+.3])
-    fig.update_layout(height=230,margin=dict(l=8,r=12,t=15,b=65),paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(family='Arial',color='#302323',size=11),hovermode='x unified',dragmode=False,legend=dict(orientation='h',y=-.25,x=.5,xanchor='center'))
+    fig.update_layout(height=350 if government else 230,margin=dict(l=8,r=12,t=15,b=65),paper_bgcolor='rgba(0,0,0,0)',plot_bgcolor='rgba(0,0,0,0)',font=dict(family='Arial',color='#302323',size=11),hovermode='x unified',dragmode=False,legend=dict(orientation='h',y=-.25,x=.5,xanchor='center'))
     fig.update_xaxes(showgrid=False,fixedrange=True,tickangle=-45)
     fig.update_yaxes(rangemode='tozero',gridcolor='#E8D9D0',zeroline=False,fixedrange=True)
     st.plotly_chart(fig,width='stretch',key=key,config={'displayModeBar':False,'displaylogo':False,'scrollZoom':False,'doubleClick':False})

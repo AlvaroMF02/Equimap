@@ -568,3 +568,15 @@ hr {
     padding: 12px !important;
 }
 
+.st-key-glossary_panel [data-testid="stVerticalBlock"] {
+    gap: 6px !important;
+}
+
+.st-key-glossary_panel details[open] summary {
+    background-color: var(--cream-secondary);
+}
+
+.st-key-glossary_panel summary {
+    font-weight: 500;
+    color: var(--primary);
+}

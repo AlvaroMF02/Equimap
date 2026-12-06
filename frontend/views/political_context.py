@@ -67,8 +67,6 @@ def political_map(snapshot):
 
 
 def render_political_context():
-    render_header('Contexto político y periodos de gobierno',
-                  'Consulta las presidencias y la evolución de los registros. La coincidencia temporal no implica causalidad.')
     gov = load_context('governments').copy()
     gov['party'] = gov.party.fillna('Sin consignar')
     gov['start_date'] = pd.to_datetime(gov.start_date)
@@ -91,21 +89,39 @@ def render_political_context():
                         st.session_state['political_end'] = start
                     end = st.selectbox('Hasta', list(range(start, 2026)),
                                        index=2025-start, key='political_end')
-            with b:
-                st.markdown('**Ámbito territorial**')
-                territory = st.selectbox('Territorio',
-                    [NATIONAL, *sorted(COMMUNITY_CODES, key=display_name)],
-                    format_func=display_name, label_visibility='collapsed',
-                    key='political_territory_new')
             with c:
                 st.markdown('**Nivel de análisis**')
-                level = 'Nacional' if territory == NATIONAL else 'Autonómico'
-                st.text_input('Nivel de análisis', value=level, disabled=True,
-                              label_visibility='collapsed')
+
+                level = st.selectbox(
+                    'Nivel de análisis',
+                    ['Nacional', 'Autonómico'],
+                    label_visibility='collapsed',
+                    key='political_level'
+                )
+
+            with b:
+                st.markdown('**Ámbito territorial**')
+
+                territory = st.selectbox(
+                    'Territorio',
+                    [NATIONAL] if level == 'Nacional'
+                    else sorted(COMMUNITY_CODES, key=display_name),
+                    format_func=display_name,
+                    label_visibility='collapsed',
+                    key='political_territory_new',
+                    disabled=level == 'Nacional'
+                )
 
     ref = pd.Timestamp(f'{end}-12-31')
     snap = gov[(gov.level == 'community') & (gov.start_date <= ref) & (gov.end_date > ref)]
     with left:
+        st.html("""
+            <div class="page-heading">
+                <h1>Contexto político y periodos de gobierno</h1>
+                <p>Consulta las presidencias y la evolución de los registros.
+                La coincidencia temporal no implica causalidad.</p>
+            </div>
+        """)
         with st.container(border=True, key='political_map_panel'):
             st.subheader('Presidencias autonómicas')
             st.caption(f'Situación a 31/12/{end} · partido de la presidencia')

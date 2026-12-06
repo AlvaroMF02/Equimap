@@ -42,15 +42,33 @@ def render_resources():
     render_header('Contexto y recursos','Acontecimientos, fuentes y metodología de EquiMap.')
     left,right=st.columns([2,1],gap='medium')
     with left:
-        with st.container(border=True):
-            st.subheader('Cronología histórica')
-            st.caption('Selección no exhaustiva de acontecimientos nacionales y autonómicos documentados. No implica causalidad.')
-            a,b=st.columns(2)
-            with a:
-                year=st.selectbox('Año',['Todos',*range(2026,2013,-1)],key='resources_year')
-            with b:
-                cat=st.selectbox('Categoría',['Todas',*sorted(load_context('events').category.unique())],key='resources_category')
-            render_events(None if year=='Todos' else year,None if cat=='Todas' else cat)
+        with st.container(border=True, key='resources_timeline'):
+
+            title_col, year_col = st.columns(
+                [3, 1],
+                gap='small',
+                vertical_alignment='center'
+            )
+
+            with title_col:
+                st.subheader('Cronología histórica')
+                st.caption(
+                    'Selección no exhaustiva de acontecimientos '
+                    'nacionales y autonómicos documentados. '
+                    'No implica causalidad.'
+                )
+
+            with year_col:
+                year = st.selectbox(
+                    'Año',
+                    ['Todos', *range(2026, 2013, -1)],
+                    key='resources_year',
+                    label_visibility='collapsed'
+                )
+
+            render_events(
+                year=None if year == 'Todos' else year
+            )
     with right:
         with st.container(border=True):
             st.subheader('Fuentes')
@@ -60,12 +78,74 @@ def render_resources():
             st.markdown('[IGN / CNIG · cartografía](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos)')
             st.caption('BDDAE, geometrías simplificadas por EquiMap. Licencia CC BY 4.0.')
             st.markdown('[Licencia cartográfica](https://creativecommons.org/licenses/by/4.0/) · [BOE](https://www.boe.es/)')
-        with st.container(border=True):
+        # with st.container(border=True):
+        #     st.subheader('Glosario')
+        #     for title,desc in [('Hechos conocidos','Hechos registrados por las autoridades, incluidos los tipos contemplados en la fuente.'),('Hechos esclarecidos','Hechos registrados como esclarecidos por las autoridades.'),('Victimizaciones','Registros de victimización; no necesariamente personas distintas.'),('Cociente de esclarecimiento','Hechos esclarecidos / conocidos × 100. Puede superar 100 %; no mide eficacia policial. Si el denominador es cero, no se calcula.')]:
+        #         with st.expander(title): st.write(desc)
+        with st.container(border=True, key='glossary_panel'):
             st.subheader('Glosario')
-            for title,desc in [('Hechos conocidos','Hechos registrados por las autoridades, incluidos los tipos contemplados en la fuente.'),('Hechos esclarecidos','Hechos registrados como esclarecidos por las autoridades.'),('Victimizaciones','Registros de victimización; no necesariamente personas distintas.'),('Cociente de esclarecimiento','Hechos esclarecidos / conocidos × 100. Puede superar 100 %; no mide eficacia policial. Si el denominador es cero, no se calcula.')]:
-                with st.expander(title): st.write(desc)
-    with st.container(border=True):
-        st.subheader('Metodología y limitaciones')
-        st.write('Datos anuales 2014–2025 de orientación sexual e identidad de género, categoría conjunta. Los registros no miden toda la discriminación: existe infradenuncia. Los valores absolutos dependen, entre otros factores, del tamaño poblacional. Las victimizaciones autonómicas son provisionales y no hay datos provinciales de este indicador en Gold.')
-        st.write('Random Forest estima 2026 por comunidad autónoma. La versión evaluada en 2025 obtuvo MAE 5,74 y RMSE 7,82 hechos por territorio; la versión final reentrenada no está evaluada en 2026. No hay intervalos de incertidumbre calibrados ni predicción provincial.')
-        st.write('No se puede inferir causalidad a partir de coincidencias políticas o temporales. Las diferencias entre totales nacionales y territoriales se conservan según la fuente.')
+
+            glossary = {
+                'Hechos conocidos': (
+                    'Son los hechos registrados por las autoridades y clasificados '
+                    'dentro del ámbito estadístico analizado. Incluyen infracciones '
+                    'penales, administrativas y otros incidentes contemplados en la '
+                    'fuente. No representan todos los hechos de odio existentes, '
+                    'debido, entre otros factores, a la infradenuncia.'
+                ),
+
+                'Hechos esclarecidos': (
+                    'Son los hechos que las autoridades consideran esclarecidos '
+                    'conforme a sus criterios estadísticos. Pueden corresponder a '
+                    'hechos registrados en periodos anteriores. El esclarecimiento '
+                    'no implica necesariamente una condena judicial.'
+                ),
+
+                'Victimizaciones': (
+                    'Son los registros de victimización asociados a los hechos '
+                    'conocidos. Una misma persona puede aparecer en varios registros '
+                    'y un hecho puede afectar a varias personas. Por tanto, no '
+                    'equivalen necesariamente al número de víctimas distintas.'
+                ),
+
+                'Cociente de esclarecimiento': (
+                    'Se calcula dividiendo los hechos esclarecidos entre los '
+                    'conocidos y multiplicando por 100. Por ejemplo, 75 hechos '
+                    'esclarecidos y 100 conocidos producen un cociente del 75 %. '
+                    'Puede superar el 100 % y no mide directamente la eficacia '
+                    'policial. Si no existen hechos conocidos, no se calcula.'
+                ),
+
+                'Tasa por 100.000 habitantes': (
+                    'Permite comparar territorios con poblaciones diferentes. '
+                    'Se calcula dividiendo el número de registros entre la población '
+                    'y multiplicando por 100.000. Para varios años se utiliza la '
+                    'suma de las poblaciones anuales. No representa una tasa '
+                    'específica de la población LGBT ni el riesgo individual.'
+                ),
+
+                'Infradenuncia': (
+                    'Hace referencia a los hechos que no llegan a conocimiento '
+                    'de las autoridades. Por este motivo, las estadísticas '
+                    'oficiales reflejan únicamente una parte de los hechos de '
+                    'odio existentes.'
+                )
+            }
+
+            def close_other_items(selected):
+                if st.session_state[selected]:
+                    for i in range(len(glossary)):
+                        key = f'glossary_{i}'
+                        if key != selected:
+                            st.session_state[key] = False
+
+            for i, (title, description) in enumerate(glossary.items()):
+                key = f'glossary_{i}'
+
+                with st.expander(
+                    title,
+                    key=key,
+                    on_change=close_other_items,
+                    args=(key,)
+                ):
+                    st.write(description)
