@@ -25,12 +25,12 @@ def value_at(df, year):
 
 def render_home():
     #render_header('Hechos de odio registrados en España','Explora la evolución, distribución territorial y contexto de los hechos de odio por orientación sexual e identidad de género.')
-    map_col, analysis_col, filters_col=st.columns([3.5,4,2.1],gap='small')
+    map_col, analysis_col, filters_col=st.columns([3.5,4,2],gap='small')
     with filters_col:
         filters=render_filters()
         with st.container(border=True,key='notice_panel'):
             st.markdown('**Aviso metodológico**')
-            st.caption('Los hechos registrados reflejan solo una parte de la discriminación y la violencia hacia la comunidad LGTB, ya que muchos casos no se denuncian o no llegan a registrarse. Los rankings entre territorios no deben interpretarse como un indicador del riesgo individual de sufrir un hecho de odio.')
+            st.caption('Los datos reflejan hechos registrados, no toda la discriminación existente. Las diferencias entre territorios no representan necesariamente un mayor riesgo individual.')
             if st.button('Fuentes y metodología',key='home_methodology',width='stretch'):
                 st.switch_page(st.Page(render_resources,title='Contexto y recursos',url_path='recursos'))
     years=filters['years']
@@ -167,7 +167,7 @@ def render_home():
         if top_n:
             with st.container(border=True, key='ranking_panel'):
 
-                st.subheader(f'Top 5 territorios por {label}')
+                st.subheader(f'Top de territorios por {label}')
 
                 rank = get_ranking(map_data, indicator, top_n)
 
@@ -263,7 +263,7 @@ def render_home():
                         st.Page(
                             render_resources,
                             title='Contexto y recursos',
-                            url_path='recursos'
+                            url_path='recursos',
                         ),
                         label='Ver línea de tiempo completa →'
                     )

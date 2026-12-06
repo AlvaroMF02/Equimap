@@ -285,8 +285,8 @@ def render_map(
                 lataxis_range=[27.4, 29.6],
                 lonaxis_range=[-18.5, -13.1],
                 domain=dict(
-                    x=[0.02, 0.34],
-                    y=[0.01, 0.20],
+                    x=[0.00, 0.30],
+                    y=[0.10, 0.28],
                 ),
             )
         )
@@ -299,13 +299,17 @@ def render_map(
             cmax=max_value,
             colorbar=dict(
                 orientation="h",
-                thickness=10,
+                thickness=16,
                 len=0.48,
                 x=0.98,
                 xanchor="right",
-                y=-0.04,
-                yanchor = "top",
-                tickfont=dict(size=10),
+                y=0.02,
+                yanchor="top",
+                tickfont=dict(
+                    size=12,
+                    color="#302323",
+                ),
+                nticks=5,
                 ticksuffix=(
                     "%" if indicator == "clearance_rate"
                     else ""
@@ -314,7 +318,7 @@ def render_map(
             ),
         ),
         height=550,
-        margin=dict(l=0, r=0, t=0, b=65),
+        margin=dict(l=0, r=0, t=0, b=35),
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
         font=dict(
@@ -327,7 +331,7 @@ def render_map(
     fig.add_annotation(
         text=f"<b>{indicator_label} ({period_label})</b>",
         x=0.02,
-        y=-0.04,
+        y=0.01,
         xref="paper",
         yref="paper",
         xanchor="left",
