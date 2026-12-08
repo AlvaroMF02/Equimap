@@ -580,3 +580,31 @@ hr {
     font-weight: 500;
     color: var(--primary);
 }
+
+.eq-icon-heading,
+.eq-icon-label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.eq-icon-heading svg {
+    width: 20px;
+    height: 20px;
+}
+
+.eq-icon-label svg {
+    width: 17px;
+    height: 17px;
+}
+
+.eq-icon-heading svg,
+.eq-icon-label svg {
+    flex-shrink: 0;
+    color: #550000;
+}
+
+.eq-icon-label {
+    font-size: 14px;
+    font-weight: 500;
+}

@@ -10,7 +10,7 @@ from frontend.services.territories import COMMUNITY_CODES, add_territory_codes
 from frontend.services.aggregations import filter_years, aggregate_by_territory, calculate_variation, get_ranking
 from frontend.views.resources import render_events, render_resources, load_context
 from frontend.views.political_context import render_political_context
-
+from frontend.components.icons import icon_heading, icon_label
 
 def fmt(value, percent=False):
     if value is None or pd.isna(value): return '—'
@@ -29,7 +29,7 @@ def render_home():
     with filters_col:
         filters=render_filters()
         with st.container(border=True,key='notice_panel'):
-            st.markdown('**Aviso metodológico**')
+            icon_label('triangle-exclamation-point', 'Aviso metodológico')
             st.caption('Los datos reflejan hechos registrados, no toda la discriminación existente. Las diferencias entre territorios no representan necesariamente un mayor riesgo individual.')
             if st.button('Fuentes y metodología',key='home_methodology',width='stretch'):
                 st.switch_page(st.Page(render_resources,title='Contexto y recursos',url_path='recursos'))
@@ -167,7 +167,7 @@ def render_home():
         if top_n:
             with st.container(border=True, key='ranking_panel'):
 
-                st.subheader(f'Top de territorios por {label}')
+                icon_heading('map-pin', f'Top de territorios por {label}')
 
                 rank = get_ranking(map_data, indicator, top_n)
 
@@ -242,7 +242,16 @@ def render_home():
                     border=True,
                     key=f'metric_{title.replace(" ", "_")}'
                 ):
-                    st.metric(title, value)
+                    metric_icons = {
+                        'Hechos conocidos': 'chart-no-axes-column',
+                        'Hechos estimados': 'chart-no-axes-column',
+                        'Variación': 'trending-up',
+                        'Variación estimada': 'trending-up',
+                        'Esclarecimiento': 'search-check',
+                        'Territorios al alza': 'map-pin',
+                    }
+                    icon_label(metric_icons[title], title)
+                    st.metric(title, value, label_visibility='collapsed')
                     st.caption(caption)
         if mode:
             st.caption('MAE 5,74 en test 2025 (v1). El modelo final v2 aún no está evaluado en 2026. Sin intervalos calibrados.')
@@ -255,7 +264,7 @@ def render_home():
             )
 
             with title_col:
-                st.subheader('Cronología y contexto')
+                icon_heading('calendar', 'Cronología y contexto')
 
             with link_col:
                 with st.container(key='timeline_link'):
@@ -294,7 +303,7 @@ def render_home():
                 compact=True
             )
         with st.container(border=True,key='evolution_panel'):
-            st.subheader('Evolución histórica')
+            icon_heading('chart-no-axes-column', 'Evolución histórica')
             if mode:
                 chart_years=list(range(2014,2026)); series=['Conocidos']
                 if national: st.caption('Histórico autonómico agregado para comparar con la estimación agregada.')
@@ -303,7 +312,7 @@ def render_home():
                 series=st.pills('Series',['Conocidos','Esclarecidos','Victimizaciones'],selection_mode='multi',default=['Conocidos'],label_visibility='collapsed',key='home_evolution_series')
             render_evolution_chart(history,chart_years,series,forecast=forecast_value)
         with st.container(border=True,key='political_preview'):
-            st.subheader('Contexto político')
+            icon_heading('handshake', 'Contexto político')
             st.caption('Consulta las presidencias nacionales y autonómicas junto a la evolución histórica. La coincidencia temporal no implica causalidad.')
             if st.button('Explorar contexto político',key='home_political',width='stretch'):
                 st.switch_page(st.Page(render_political_context,title='Contexto político',url_path='contexto-politico'))
