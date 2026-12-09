@@ -1,117 +1,314 @@
 # EquiMap
 
-Observatorio de los hechos de odio registrados en España relacionados con la orientación sexual y la identidad de género. Proyecto final del máster de Data Science e IA de Evolve, desarrollado por Álvaro Martínez Flores.
+Observatorio interactivo de los hechos de odio registrados en España relacionados con la orientación sexual y la identidad de género.
+
+Proyecto final del máster de Data Science e Inteligencia Artificial de Evolve, desarrollado por Álvaro Martínez Flores.
+
+![EquiMap](docs/screenshots/inicio.png)
 
 ## Objetivo
 
-Facilitar la consulta de estadísticas históricas, su evolución temporal y su distribución territorial. Está dirigido principalmente a asociaciones LGBT, y también puede resultar útil para investigadores, periodistas y administraciones. Incluye un modelo experimental que estima el número de hechos conocidos del siguiente año por comunidad o ciudad autónoma.
+EquiMap nace con el objetivo de facilitar el acceso, la consulta y la interpretación de las estadísticas oficiales sobre hechos de odio en España.
 
-Los registros oficiales no representan toda la discriminación existente ni permiten estimar el riesgo individual. La categoría de origen agrupa orientación sexual e identidad de género.
+Está dirigido principalmente a asociaciones LGBT, aunque también puede resultar útil para investigadores, periodistas, administraciones públicas y personas interesadas en conocer la evolución de estos registros.
 
-## Estado del proyecto
+## Funcionalidades
 
-- Descarga automática y verificación SHA-256 de los 26 CSV originales.
-- Pipeline Raw → Silver → Gold y controles de calidad.
-- EDA nacional, autonómico y provincial para 2014–2025.
-- Comparación, optimización y evaluación temporal de modelos de regresión.
-- Estimaciones experimentales de 2026 y exportación de modelos y resultados.
-- Reproducción del pipeline y las notebooks en dos ordenadores Windows.
-- Pendientes: frontal Streamlit, tests automatizados y CI/CD, integración final y defensa.
+### Inicio
 
-## Fuente de datos
+- Análisis histórico entre 2014 y 2025.
+- Mapas interactivos de comunidades autónomas y provincias.
+- Filtros temporales, territoriales y estadísticos.
+- Indicadores, rankings y gráficos de evolución.
+- Tasas por cada 100.000 habitantes, cuando existe información poblacional disponible.
+- Estimaciones experimentales para 2026 mediante Machine Learning.
 
-[Portal Estadístico de Criminalidad — Ministerio del Interior](https://estadisticasdecriminalidad.ses.mir.es/publico/portalestadistico/delitosOdio.html). Datos anuales de 2014–2020, 2021–2024 y 2025, a nivel autonómico y provincial. Los enlaces se configuran en `data/sources.json` y los tamaños y hashes de los originales en `data/catalog.json`.
+### Contexto político
 
-Se recuperan 26 CSV; el pipeline procesa 18, correspondientes a hechos conocidos, esclarecidos y victimizaciones. Los ocho archivos de detenciones e investigados quedan fuera de la versión actual. Las condiciones específicas de reutilización y comparabilidad metodológica siguen pendientes de revisión. No se incluyen datos personales individuales en el análisis.
+Consulta de los periodos de presidencia nacionales y autonómicos junto con la evolución histórica de los hechos registrados.
+
+![Contexto político](docs/screenshots/contexto_politico.png)
+
+La coincidencia temporal entre cambios políticos y variaciones estadísticas no implica causalidad. Las variables políticas no forman parte del modelo predictivo.
+
+### Contexto y recursos
+
+Cronología de acontecimientos históricos, sociales, legislativos e institucionales, acompañada de sus fuentes originales y un glosario de conceptos estadísticos.
+
+![Contexto y recursos](docs/screenshots/contexto_recursos.png)
+
+## Tecnologías
+
+| Área | Herramientas |
+|---|---|
+| Lenguaje | Python 3.12 |
+| Procesamiento de datos | Pandas, NumPy |
+| Machine Learning | Scikit-learn, Joblib, SciPy |
+| Análisis exploratorio | Jupyter, Matplotlib, Seaborn |
+| Frontend | Streamlit, HTML, CSS |
+| Visualización interactiva | Plotly |
+| Cartografía | GeoPandas, GeoJSON |
+| Control de versiones | Git, GitHub |
+| Calidad y reproducibilidad | SHA-256, validaciones de datos |
+
+## Fuentes de datos
+
+- [Ministerio del Interior — Portal Estadístico de Criminalidad](https://estadisticasdecriminalidad.ses.mir.es/publico/portalestadistico/delitosOdio.html): estadísticas de hechos conocidos, esclarecidos y victimizaciones.
+- [Instituto Nacional de Estadística](https://www.ine.es/): población residente.
+- [IGN / CNIG](https://centrodedescargas.cnig.es/CentroDescargas/limites-municipales-provinciales-autonomicos): cartografía de límites administrativos.
+- [Boletín Oficial del Estado](https://www.boe.es/): información legislativa e institucional.
+- [Senado](https://www.senado.es/) y [La Moncloa](https://www.lamoncloa.gob.es/): documentación institucional.
+- Otras fuentes documentales identificadas individualmente en los datasets de contexto.
+
+El sistema recupera 26 archivos CSV originales, de los cuales 18 se utilizan en el pipeline actual. Los ocho archivos correspondientes a detenciones e investigados quedan fuera del alcance del MVP.
+
+Las fuentes de descarga y sus hashes se encuentran registrados en `data/sources.json` y `data/catalog.json`.
 
 ## Instalación y ejecución local
 
-Requisitos: Python 3.12 (entorno comprobado: 3.12.10), Git, conexión a internet y espacio libre para los CSV originales (más de 2 GB), las descargas temporales y los resultados. Los comandos siguientes corresponden a Windows con Git Bash, desde la raíz del repositorio ya clonado.
+### 1. Clonar el repositorio
+
+```bash
+git clone https://github.com/AlvaroMF02/Equimap.git
+cd Equimap
+```
+
+### 2. Crear el entorno virtual
+
+Requisitos previos:
+
+- Python 3.12. Entorno original: Python 3.12.10.
+- Git.
+- Conexión a Internet.
+- Espacio suficiente para los datos originales, que superan los 2 GB, y los archivos generados.
+
+Los siguientes comandos corresponden a Windows utilizando Git Bash:
 
 ```bash
 py -3.12 -m venv .venv
 source .venv/Scripts/activate
-python -m pip install -r requirements.txt
-python -m pip install -e .
 ```
 
-### 1. Recuperar los datos
+En Linux o macOS, con Python 3.12 instalado:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+```
+
+### 3. Instalar las dependencias
+
+```bash
+python -m pip install -r requirements.txt
+python -m pip install -e .
+python -m pip check
+```
+
+El archivo `requirements.txt` contiene las dependencias principales con versiones fijadas.
+
+### 4. Descargar los datos
+
+Consultar previamente las fuentes de descarga:
 
 ```bash
 python scripts/download_data.py --dry-run
+```
+
+Descargar los archivos originales:
+
+```bash
 python scripts/download_data.py
 ```
 
-El primer comando muestra las URLs sin descargar. El segundo recupera los CSV que faltan, verifica tamaño y SHA-256 y evita descargar de nuevo los archivos válidos. Si la fuente modifica un archivo, la comprobación puede fallar: no se deben cambiar los hashes del catálogo para ocultar el problema.
+El script verifica los tamaños y hashes SHA-256 de los archivos y evita descargar nuevamente aquellos que ya existen y son válidos.
 
-### 2. Preparar los datos
+Si los archivos publicados por la fuente cambian, la verificación puede fallar. En ese caso debe revisarse la nueva versión de los datos antes de actualizar el catálogo.
+
+### 5. Ejecutar el pipeline
 
 ```bash
 python -m equimap.pipeline
 ```
 
-El pipeline valida los originales, genera seis CSV Silver (1.463.341 filas en total) y tres Gold (12 nacionales, 228 autonómicas y 624 provinciales). No se deben sumar los distintos niveles territoriales entre sí.
+El pipeline sigue una arquitectura Raw → Silver → Gold:
 
-### 3. Ejecutar el EDA y entrenar el modelo
+| Capa | Descripción |
+|---|---|
+| Raw | Archivos originales sin modificar |
+| Silver | Datos limpios, normalizados y validados |
+| Gold | Datos agregados y preparados para análisis y Machine Learning |
 
-Abrir el proyecto en VS Code o Jupyter, seleccionar el kernel del `.venv` y ejecutar todas las celdas, en orden, de:
+Como resultado, se generan los siguientes datasets:
+
+```text
+data/gold/
+├── indicadores_nacionales.csv
+├── indicadores_comunidades.csv
+└── indicadores_provincias.csv
+```
+
+### 6. Ejecutar EquiMap
+
+```bash
+python -m streamlit run app.py
+```
+
+La aplicación se abrirá en el navegador, normalmente en:
+
+http://localhost:8501
+
+Los datos auxiliares de población, contexto político, acontecimientos históricos y cartografía están incluidos en el repositorio.
+
+No es necesario entrenar nuevamente el modelo para utilizar la aplicación, ya que las estimaciones de 2026 están disponibles en `reports/machine_learning/forecast_2026.csv`.
+
+## Análisis exploratorio y Machine Learning
+
+Para reproducir el análisis exploratorio y el entrenamiento del modelo, abrir las siguientes notebooks utilizando el entorno virtual creado anteriormente:
 
 1. `notebooks/04_eda.ipynb`
 2. `notebooks/05_machine_learning.ipynb`
 
-La segunda notebook realiza el entrenamiento, validación, evaluación final y generación de estimaciones para 2026. Exporta los pipelines entrenados, métricas y metadatos. Actualmente no hay un comando independiente de entrenamiento o inferencia; ambos se ejecutan desde la notebook.
+Las tres primeras notebooks documentan el desarrollo de las etapas de preparación de datos. El pipeline modular permite ejecutar estas transformaciones sin necesidad de recorrer manualmente las notebooks.
 
-### 4. Consultar las predicciones
+### Modelo predictivo
 
-La inferencia es **batch**: `reports/machine_learning/forecast_2026.csv` contiene las 19 estimaciones territoriales. No requiere una API ni reentrenar al consultar los resultados. El frontal local previsto consumirá este CSV y los Gold; todavía no está implementado.
+El objetivo es estimar el número de hechos conocidos del siguiente año para cada comunidad o ciudad autónoma.
 
-## Resultados del modelo
+Se ha seleccionado un modelo Random Forest Regressor mediante validación cronológica, utilizando información histórica y variables derivadas de los registros de años anteriores.
 
-Random Forest optimizado, con evaluación de 2025 reservada después de seleccionar la configuración mediante validación cronológica 2021–2024.
+### Resultados
 
-| Modelo | MAE 2025 | RMSE 2025 |
+Evaluación sobre los datos reservados de 2025:
+
+| Modelo | MAE | RMSE |
 |---|---:|---:|
 | Persistencia (baseline) | 6,368 | 8,495 |
 | Random Forest optimizado | 5,737 | 7,825 |
 
-Mejora del 9,91 % en MAE y del 7,89 % en RMSE en ese año, aunque solo mejora en 9 de 19 territorios. Las estimaciones de 2026 suman 637,27 hechos frente a 591 registrados en 2025. No son datos oficiales ni una predicción nacional independiente. La capacidad de anticipar tendencias no está demostrada de forma robusta.
+El modelo evaluado obtiene una reducción del MAE del 9,91 % y del RMSE del 7,89 % respecto al baseline.
 
-## Organización
+Sin embargo, solo mejora el error individual en 9 de los 19 territorios durante el año evaluado.
+
+Se distinguen dos versiones:
+
+- **v1:** modelo utilizado para la evaluación sobre 2025.
+- **v2:** modelo final entrenado incorporando 2025 para generar las estimaciones de 2026. Todavía no dispone de evaluación sobre dicho año.
+
+Las estimaciones autonómicas de 2026 suman aproximadamente 637 hechos, frente a los 591 registrados en 2025.
+
+Este resultado es experimental. No constituye una estadística oficial ni una predicción nacional independiente.
+
+La inferencia se realiza por lotes (batch), evitando entrenar o ejecutar el modelo cada vez que se consulta la aplicación.
+
+## Arquitectura
+
+```mermaid
+flowchart TD
+    A[Ministerio del Interior] --> B[Raw]
+    B --> C[Silver]
+    C --> D[Gold]
+    D --> E[EDA]
+    D --> F[Machine Learning]
+    F --> G[Predicciones 2026]
+    D --> H[EquiMap - Streamlit]
+    G --> H
+    I[Población - INE] --> H
+    J[Contexto histórico y político] --> H
+    K[Cartografía - IGN] --> H
+```
+
+## Estructura del repositorio
 
 ```text
 EquiMap/
 ├── data/
 │   ├── catalog.json
 │   ├── sources.json
+│   ├── context/
 │   ├── raw/                     # Generado por descarga
 │   ├── silver/                  # Generado por pipeline
 │   └── gold/                    # Generado por pipeline
 ├── docs/
 │   ├── entregas/
+│   ├── mockups/
+│   ├── screenshots/
 │   ├── model_card.md
 │   └── reproducibility.md
+├── frontend/
+│   ├── assets/
+│   ├── components/
+│   ├── services/
+│   └── views/
+├── models/
 ├── notebooks/
-│   ├── 04_eda.ipynb
-│   └── 05_machine_learning.ipynb
-├── scripts/download_data.py
-├── src/equimap/
-├── models/                      # Artefactos de ML
-├── reports/machine_learning/    # Resultados de ML
+├── reports/
+│   └── machine_learning/
+├── scripts/
+│   ├── download_data.py
+│   └── prepare_cartography.py
+├── src/
+│   └── equimap/
+├── app.py
 ├── pyproject.toml
 ├── requirements.txt
 └── README.md
 ```
 
-Se muestran las rutas principales, no un inventario exhaustivo. La arquitectura actual es local: descarga HTTP → validación de originales → transformación con pandas → análisis y entrenamiento con scikit-learn → resultados batch. No hay despliegue Docker, Kubernetes ni API de inferencia en esta versión.
+## Reproducibilidad y MLOps
+
+El proyecto incorpora las siguientes prácticas:
+
+- Estructura modular del código.
+- Separación de datos originales, intermedios y finales.
+- Catálogo de fuentes y verificación de integridad mediante SHA-256.
+- Controles de calidad durante la preparación de datos.
+- Dependencias principales versionadas.
+- Validación temporal de los modelos.
+- Registro de métricas, hiperparámetros y resultados.
+- Metadatos y versionado del modelo.
+- Inferencia batch.
+- Documentación de las pruebas de reproducibilidad.
+
+El pipeline y las notebooks se han reproducido en dos ordenadores Windows. El frontal y las dependencias actualizadas se han comprobado en el entorno local de desarrollo.
+
+La instalación completa desde un entorno limpio con las dependencias actualizadas y la incorporación de tests automatizados, Ruff y GitHub Actions quedan pendientes de la revisión técnica final.
 
 ## Documentación
 
-- [Entrega 1 — Ideas de producto](docs/entregas/01_ideas_producto.md)
+- [Entrega 1 — Propuesta inicial de ideas de producto](docs/entregas/01_ideas_producto.md)
 - [Entrega 2 — Datos y preparación](docs/entregas/02_datos_y_preparacion.md)
 - [Entrega 3 — Machine Learning](docs/entregas/03_machine_learning.md)
-- [Model card](docs/model_card.md)
-- [Prueba de reproducibilidad](docs/reproducibility.md)
+- [Entrega 4 — Diseño del frontal y experiencia de usuario](docs/entregas/04_diseno_frontal_ux.md)
+- [Model Card](docs/model_card.md)
+- [Pruebas de reproducibilidad](docs/reproducibility.md)
+- [Metadatos del modelo](models/metadata.json)
 
 ## Limitaciones
 
-Histórico corto, ruptura de comparabilidad entre 2014 y 2015, infradenuncia, diferencias territoriales y ausencia de normalización por población. Las victimizaciones presentan discrepancias y no se usan en el modelo inicial. Los recuentos absolutos no deben interpretarse como rankings de riesgo ni relaciones causales.
+- Las estadísticas oficiales no representan todos los hechos de odio existentes debido, entre otros factores, a la infradenuncia.
+- La categoría estadística agrupa orientación sexual e identidad de género.
+- Existe una ruptura de comparabilidad entre 2014 y 2015.
+- El histórico disponible es reducido para entrenar modelos predictivos.
+- Las tasas poblacionales no representan tasas específicas de la población LGBT.
+- No se dispone de tasas ni predicciones provinciales en el MVP.
+- Las predicciones no incluyen intervalos calibrados de incertidumbre.
+- La cronología histórica no es exhaustiva.
+- El contexto político no permite establecer relaciones causales.
+
+## Diseño y recursos de terceros
+
+Los mockups se generaron mediante ChatGPT a partir de los requisitos y preferencias estéticas definidos por el autor, quien revisó las propuestas y seleccionó el diseño final.
+
+El frontal utiliza iconos de [Lucide](https://lucide.dev/) y cartografía del IGN/CNIG simplificada para su representación.
+
+La cartografía se atribuye al IGN/CNIG bajo licencia CC BY 4.0, según la documentación del proyecto. Los recursos de terceros mantienen sus correspondientes condiciones de licencia. La revisión de las condiciones de reutilización de las fuentes estadísticas queda pendiente.
+
+## Estado del proyecto
+
+MVP funcional desarrollado para su presentación académica. El proyecto se encuentra en fase de revisión técnica y documentación final.
+
+## Autor
+
+**Álvaro Martínez Flores**
+
+Proyecto final del máster de Data Science e Inteligencia Artificial — Evolve, 2026.
