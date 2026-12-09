@@ -8,35 +8,73 @@ from frontend.components.charts import render_evolution_chart
 from frontend.services.data_loader import load_national, load_communities, load_geojson
 from frontend.services.territories import COMMUNITY_CODES
 from frontend.views.resources import load_context
+from frontend.components.icons import icon_heading, icon_label
 
-COLORS = {'PP':'#3069A5','PSOE':'#B83343','PSC':'#D65C70','CC':'#D0A32B','PRC':'#8A5738','CiU':'#8B79AC','JxSí':'#518E8A','JxCat':'#177F79','ERC':'#E3A52C','UPN':'#725B9F','Geroa Bai':'#88A650','PNV':'#478251','Cs':'#E77A36','Sin afiliación a Cs':'#716A64','Sin consignar':'#B9B0A8'}
+
+COLORS = {
+    'PP': '#3069A5',
+    'PSOE': '#B83343',
+    'PSC': '#D65C70',
+    'CC': '#D0A32B',
+    'PRC': '#8A5738',
+    'CiU': '#8B79AC',
+    'JxSí': '#518E8A',
+    'JxCat': '#177F79',
+    'ERC': '#E3A52C',
+    'UPN': '#725B9F',
+    'Geroa Bai': '#88A650',
+    'PNV': '#478251',
+    'Cs': '#E77A36',
+    'Sin afiliación a Cs': '#716A64',
+    'Sin consignar': '#B9B0A8'
+}
 
 
 def political_map(snapshot):
     geojson = load_geojson('comunidades')
     fig = go.Figure()
+
     for party, group in snapshot.groupby('party'):
         color = COLORS.get(party, '#B9B0A8')
+
         for inset in (False, True):
             part = group[(group.territory == 'CANARIAS') == inset]
+
             if part.empty:
                 continue
+
             fig.add_trace(go.Choropleth(
                 geo='geo2' if inset else 'geo',
                 geojson=geojson,
                 featureidkey='properties.territory_code',
                 locations=part.territory.map(COMMUNITY_CODES),
-                z=[1] * len(part), zmin=0, zmax=1,
+                z=[1] * len(part),
+                zmin=0,
+                zmax=1,
                 colorscale=[[0, color], [1, color]],
-                showscale=False, showlegend=False,
-                marker_line_color='white', marker_line_width=.8,
-                text=[f'{display_name(t)}<br>{p}<br>{party}' for t, p in zip(part.territory, part.president)],
+                showscale=False,
+                showlegend=False,
+                marker_line_color='white',
+                marker_line_width=.8,
+                text=[
+                    f'{display_name(t)}<br>{p}<br>{party}'
+                    for t, p in zip(part.territory, part.president)
+                ],
                 hovertemplate='%{text}<extra></extra>'
             ))
-    style = dict(projection_type='mercator', showland=True,
-                 landcolor='#E9E1D6', showocean=True, oceancolor='#FAF5EE',
-                 showcoastlines=False, showcountries=False, showframe=False,
-                 bgcolor='#FAF5EE')
+
+    style = dict(
+        projection_type='mercator',
+        showland=True,
+        landcolor='#E9E1D6',
+        showocean=True,
+        oceancolor='#FAF5EE',
+        showcoastlines=False,
+        showcountries=False,
+        showframe=False,
+        bgcolor='#FAF5EE'
+    )
+
     fig.update_layout(
         geo=dict(
             **style,
@@ -62,12 +100,23 @@ def political_map(snapshot):
         dragmode=False,
         paper_bgcolor='rgba(0,0,0,0)'
     )
-    st.plotly_chart(fig, width='stretch', key='political_map',
-                    config={'displayModeBar': False, 'scrollZoom': False, 'doubleClick': False})
+
+    st.plotly_chart(
+        fig,
+        width='stretch',
+        key='political_map',
+        config={
+            'displayModeBar': False,
+            'scrollZoom': False,
+            'doubleClick': False
+        }
+    )
 
 
 def render_political_context():
+
     gov = load_context('governments').copy()
+
     gov['party'] = gov.party.fillna('Sin consignar')
     gov['start_date'] = pd.to_datetime(gov.start_date)
     gov['end_date'] = pd.to_datetime(gov.end_date)
@@ -76,21 +125,47 @@ def render_political_context():
 
     # Los filtros se ejecutan primero, aunque se muestran a la derecha.
     with right:
+
         with st.container(border=True, key='political_filters'):
-            a, b, c = st.columns([1.4, 1.2, 1], gap='small', vertical_alignment='bottom')
+
+            a, b, c = st.columns(
+                [1.4, 1.2, 1],
+                gap='small',
+                vertical_alignment='bottom'
+            )
+
             with a:
-                st.markdown('**Periodo de consulta**')
+
+                icon_label('calendar', 'Periodo de consulta')
+
                 years = list(range(2014, 2026))
+
                 from_col, to_col = st.columns(2, gap='small')
+
                 with from_col:
-                    start = st.selectbox('Desde', years, index=0, key='political_start')
+
+                    start = st.selectbox(
+                        'Desde',
+                        years,
+                        index=0,
+                        key='political_start'
+                    )
+
                 with to_col:
+
                     if st.session_state.get('political_end', 2025) < start:
                         st.session_state['political_end'] = start
-                    end = st.selectbox('Hasta', list(range(start, 2026)),
-                                       index=2025-start, key='political_end')
+
+                    end = st.selectbox(
+                        'Hasta',
+                        list(range(start, 2026)),
+                        index=2025-start,
+                        key='political_end'
+                    )
+
             with c:
-                st.markdown('**Nivel de análisis**')
+
+                icon_label('funnel', 'Nivel de análisis')
 
                 level = st.selectbox(
                     'Nivel de análisis',
@@ -100,7 +175,8 @@ def render_political_context():
                 )
 
             with b:
-                st.markdown('**Ámbito territorial**')
+
+                icon_label('map-pin', 'Ámbito territorial')
 
                 territory = st.selectbox(
                     'Territorio',
@@ -113,8 +189,16 @@ def render_political_context():
                 )
 
     ref = pd.Timestamp(f'{end}-12-31')
-    snap = gov[(gov.level == 'community') & (gov.start_date <= ref) & (gov.end_date > ref)]
+
+    snap = gov[
+        (gov.level == 'community') &
+        (gov.start_date <= ref) &
+        (gov.end_date > ref)
+    ]
+
+    # Columna izquierda: mapa y distribución territorial
     with left:
+
         st.html("""
             <div class="page-heading">
                 <h1>Contexto político y periodos de gobierno</h1>
@@ -122,32 +206,97 @@ def render_political_context():
                 La coincidencia temporal no implica causalidad.</p>
             </div>
         """)
-        with st.container(border=True, key='political_map_panel'):
-            st.subheader('Presidencias autonómicas')
-            st.caption(f'Situación a 31/12/{end} · partido de la presidencia')
-            political_map(snap)
-        with st.container(border=True, key='political_distribution_panel'):
-            st.subheader('Distribución territorial')
-            for party, count in snap.party.value_counts().items():
-                st.markdown(f'<span style="color:{COLORS.get(party, "#716A64")}">●</span> **{party}** · {count}', unsafe_allow_html=True)
-            st.caption('No representa la composición completa de los gobiernos ni los apoyos parlamentarios.')
 
-    periods = gov[(gov.territory == territory) &
-                  (gov.start_date < pd.Timestamp(f'{end+1}-01-01')) &
-                  (gov.end_date > pd.Timestamp(f'{start}-01-01'))].sort_values('start_date')
-    df = load_national() if territory == NATIONAL else load_communities().query('territory == @territory')
+        with st.container(border=True, key='political_map_panel'):
+
+            icon_heading('map', 'Presidencias autonómicas')
+
+            st.caption(
+                f'Situación a 31/12/{end} · partido de la presidencia'
+            )
+
+            political_map(snap)
+
+        with st.container(border=True, key='political_distribution_panel'):
+
+            icon_heading('user-group', 'Distribución territorial')
+
+            for party, count in snap.party.value_counts().items():
+
+                st.markdown(
+                    f'<span style="color:{COLORS.get(party, "#716A64")}">'
+                    f'●</span> **{party}** · {count}',
+                    unsafe_allow_html=True
+                )
+
+            st.caption(
+                'No representa la composición completa de los gobiernos '
+                'ni los apoyos parlamentarios.'
+            )
+
+    periods = gov[
+        (gov.territory == territory) &
+        (gov.start_date < pd.Timestamp(f'{end+1}-01-01')) &
+        (gov.end_date > pd.Timestamp(f'{start}-01-01'))
+    ].sort_values('start_date')
+
+    df = (
+        load_national()
+        if territory == NATIONAL
+        else load_communities().query('territory == @territory')
+    )
+
+    # Columna derecha: evolución y cambios de presidencia
     with right:
+
         with st.container(border=True, key='political_evolution_panel'):
-            st.subheader(f'Evolución · {display_name(territory)}')
-            st.caption('Bandas: periodos de presidencia. Puntos: totales anuales situados en julio, sin atribución a un gobierno.')
-            render_evolution_chart(df, list(range(start, end+1)), ['Conocidos'],
-                                   government=True, key='political_chart', periods=periods, party_colors=COLORS)
+
+            icon_heading(
+                'chart-no-axes-column',
+                f'Evolución · {display_name(territory)}'
+            )
+
+            st.caption(
+                'Bandas: periodos de presidencia. '
+                'Puntos: totales anuales situados en julio, '
+                'sin atribución a un gobierno.'
+            )
+
+            render_evolution_chart(
+                df,
+                list(range(start, end+1)),
+                ['Conocidos'],
+                government=True,
+                key='political_chart',
+                periods=periods,
+                party_colors=COLORS
+            )
+
         with st.container(border=True, key='political_changes_panel'):
-            st.subheader('Cambios de presidencia y contexto institucional')
+
+            icon_heading(
+                'handshake',
+                'Cambios de presidencia y contexto institucional'
+            )
+
             for row in periods.itertuples(index=False):
-                st.markdown(f'**{row.start_date:%d/%m/%Y} – {row.end_date:%d/%m/%Y} · {row.party}**')
+
+                st.markdown(
+                    f'**{row.start_date:%d/%m/%Y} – '
+                    f'{row.end_date:%d/%m/%Y} · {row.party}**'
+                )
+
                 st.write(row.president)
                 st.caption(row.notes)
                 st.markdown(f'[Fuente]({row.source_url})')
-            st.caption('Fin de periodo exclusivo. Los extremos de cobertura no implican nombramiento o cese. Recopilación inicial; algunas transiciones y fechas requieren revisión.')
-        st.warning('La coincidencia temporal no implica causalidad. Estas variables no forman parte del modelo predictivo.')
+
+            st.caption(
+                'Fin de periodo exclusivo. Los extremos de cobertura '
+                'no implican nombramiento o cese. Recopilación inicial; '
+                'algunas transiciones y fechas requieren revisión.'
+            )
+
+        st.warning(
+            'La coincidencia temporal no implica causalidad. '
+            'Estas variables no forman parte del modelo predictivo.'
+        )

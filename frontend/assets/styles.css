@@ -588,20 +588,19 @@ hr {
     gap: 8px;
 }
 
-.eq-icon-heading svg {
+.eq-icon-heading img {
     width: 20px;
     height: 20px;
 }
 
-.eq-icon-label svg {
+.eq-icon-label img {
     width: 17px;
     height: 17px;
 }
 
-.eq-icon-heading svg,
-.eq-icon-label svg {
+.eq-icon-heading img,
+.eq-icon-label img {
     flex-shrink: 0;
-    color: #550000;
 }
 
 .eq-icon-label {

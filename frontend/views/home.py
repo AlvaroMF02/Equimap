@@ -99,6 +99,10 @@ def render_home():
                             'Unidad',
                             ['Recuentos', 'Por 100.000 habitantes'],
                             default='Recuentos',
+                            format_func=lambda option: {
+                                'Recuentos': ':material/map: Recuentos',
+                                'Por 100.000 habitantes': ':material/bar_chart: Por 100.000 habitantes'
+                            }[option],
                             label_visibility='collapsed',
                             key='home_map_unit'
                         )
@@ -167,7 +171,7 @@ def render_home():
         if top_n:
             with st.container(border=True, key='ranking_panel'):
 
-                icon_heading('map-pin', f'Top de territorios por {label}')
+                icon_heading('chart-no-axes-column', f'Top de territorios por {label}')
 
                 rank = get_ranking(map_data, indicator, top_n)
 
@@ -312,7 +316,7 @@ def render_home():
                 series=st.pills('Series',['Conocidos','Esclarecidos','Victimizaciones'],selection_mode='multi',default=['Conocidos'],label_visibility='collapsed',key='home_evolution_series')
             render_evolution_chart(history,chart_years,series,forecast=forecast_value)
         with st.container(border=True,key='political_preview'):
-            icon_heading('handshake', 'Contexto político')
+            icon_heading('scale', 'Contexto político')
             st.caption('Consulta las presidencias nacionales y autonómicas junto a la evolución histórica. La coincidencia temporal no implica causalidad.')
             if st.button('Explorar contexto político',key='home_political',width='stretch'):
                 st.switch_page(st.Page(render_political_context,title='Contexto político',url_path='contexto-politico'))
