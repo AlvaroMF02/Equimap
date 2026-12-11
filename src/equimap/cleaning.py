@@ -2,7 +2,6 @@ from pathlib import Path
 
 import pandas as pd
 
-
 # Ámbito de estudio de EquiMap
 TARGET_SCOPE = "ORIENTACIÓN SEXUAL E IDENTIDAD DE GÉNERO"
 

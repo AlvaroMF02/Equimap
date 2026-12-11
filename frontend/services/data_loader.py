@@ -1,9 +1,8 @@
+import json
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
-import json
-
 
 BASE_DIR = Path(__file__).resolve().parents[2]
 

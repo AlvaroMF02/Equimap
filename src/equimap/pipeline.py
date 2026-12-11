@@ -6,11 +6,10 @@ import pandas as pd
 from equimap.cleaning import clean_dataset, remove_duplicates
 from equimap.validation import (
     validate_dataset,
-    validate_territorial_totals,
     validate_gold,
     validate_raw_integrity,
+    validate_territorial_totals,
 )
-
 
 # Directorio raíz del proyecto
 ROOT = Path(__file__).resolve().parents[2]

@@ -1,6 +1,7 @@
 import streamlit as st
+
+from frontend.components.icons import icon_heading
 from frontend.services.territories import COMMUNITY_CODES
-from frontend.components.icons import icon_heading, icon_label
 
 YEARS = list(range(2014, 2026))
 NATIONAL = 'TOTAL NACIONAL'
@@ -15,13 +16,11 @@ def reset_filters():
         st.session_state[key] = value
 
 def change_start():
-    if st.session_state.eq_start > st.session_state.eq_end:
-        st.session_state.eq_end = st.session_state.eq_start
+    st.session_state.eq_end = max(st.session_state.eq_end, st.session_state.eq_start)
     st.session_state.eq_excluded = []
 
 def change_end():
-    if st.session_state.eq_end < st.session_state.eq_start:
-        st.session_state.eq_start = st.session_state.eq_end
+    st.session_state.eq_start = min(st.session_state.eq_start, st.session_state.eq_end)
     st.session_state.eq_excluded = []
 
 def render_filters():

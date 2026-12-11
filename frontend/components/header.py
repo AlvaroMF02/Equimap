@@ -5,9 +5,9 @@ import streamlit as st
 
 def render_navigation(pages, active_page):
     with st.container(key="equimap_header"):
-        brand, nav1, nav2, nav3, info = st.columns(
+        brand, nav1, nav2, nav3, nav4, info = st.columns(
             #[5, 1, 1.8, 2, 0.6],
-            [5, 0.75, 1, 1, 0.20],
+            [4, 0.8, 1, 1.15, 1.3, 0.25],
             gap="small",
             vertical_alignment="center",
         )
@@ -29,7 +29,7 @@ def render_navigation(pages, active_page):
             """)
 
         for column, page in zip(
-            [nav1, nav2, nav3], pages
+            [nav1, nav2, nav3, nav4], pages
         ):
             with column:
                 key = (
@@ -45,26 +45,25 @@ def render_navigation(pages, active_page):
                         use_container_width=True,
                     )
 
-        with info:
-            with st.popover("ⓘ"):
-                st.markdown("**Acerca de EquiMap**")
-                st.write(
-                    "Observatorio de hechos de odio registrados "
-                    "por orientación sexual e identidad de género "
-                    "en España."
-                )
-                st.caption(
-                    "Datos históricos: 2014–2025. "
-                    "Estimación experimental: 2026."
-                )
-                st.write(
-                    "Los registros oficiales no representan "
-                    "todos los hechos de odio existentes."
-                )
-                st.page_link(
-                    pages[2],
-                    label="Fuentes y metodología",
-                )
+        with info, st.popover("ⓘ"):
+            st.markdown("**Acerca de EquiMap**")
+            st.write(
+                "Observatorio de hechos de odio registrados "
+                "por orientación sexual e identidad de género "
+                "en España."
+            )
+            st.caption(
+                "Datos históricos: 2014–2025. "
+                "Estimación experimental: 2026."
+            )
+            st.write(
+                "Los registros oficiales no representan "
+                "todos los hechos de odio existentes."
+            )
+            st.page_link(
+                next(page for page in pages if page.url_path == "recursos"),
+                label="Fuentes y metodología",
+            )
 
 
 def render_header(title, subtitle):

@@ -1,6 +1,6 @@
-from pathlib import Path
-from html import escape
 from base64 import b64encode
+from html import escape
+from pathlib import Path
 
 import streamlit as st
 

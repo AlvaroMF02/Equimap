@@ -1,9 +1,11 @@
+from pathlib import Path
+
+import pandas as pd
 import streamlit as st
+
+from frontend.components.filters import NATIONAL, display_name
 from frontend.components.header import render_header
 
-from pathlib import Path
-import pandas as pd
-from frontend.components.filters import display_name, NATIONAL
 
 @st.cache_data
 def load_context(name):
@@ -30,6 +32,7 @@ def render_events(year=None, category=None, territory=None, limit=None, compact 
             st.caption(
                 f'{row.category} · {display_name(row.territory)}'
             )
+            st.divider()
 
         else:
             st.markdown(f'**{row.date:%d/%m/%Y} · {row.title}**')
@@ -41,34 +44,33 @@ def render_events(year=None, category=None, territory=None, limit=None, compact 
 def render_resources():
     render_header('Contexto y recursos','Acontecimientos, fuentes y metodología de EquiMap.')
     left,right=st.columns([2,1],gap='medium')
-    with left:
-        with st.container(border=True, key='resources_timeline'):
+    with left, st.container(border=True, key='resources_timeline'):
 
-            title_col, year_col = st.columns(
-                [3, 1],
-                gap='small',
-                vertical_alignment='center'
+        title_col, year_col = st.columns(
+            [3, 1],
+            gap='small',
+            vertical_alignment='center'
+        )
+
+        with title_col:
+            st.subheader('Cronología histórica')
+            st.caption(
+                'Selección no exhaustiva de acontecimientos '
+                'nacionales y autonómicos documentados. '
+                'No implica causalidad.'
             )
 
-            with title_col:
-                st.subheader('Cronología histórica')
-                st.caption(
-                    'Selección no exhaustiva de acontecimientos '
-                    'nacionales y autonómicos documentados. '
-                    'No implica causalidad.'
-                )
-
-            with year_col:
-                year = st.selectbox(
-                    'Año',
-                    ['Todos', *range(2026, 2013, -1)],
-                    key='resources_year',
-                    label_visibility='collapsed'
-                )
-
-            render_events(
-                year=None if year == 'Todos' else year
+        with year_col:
+            year = st.selectbox(
+                'Año',
+                ['Todos', *range(2026, 2013, -1)],
+                key='resources_year',
+                label_visibility='collapsed'
             )
+
+        render_events(
+            year=None if year == 'Todos' else year
+        )
     with right:
         with st.container(border=True):
             st.subheader('Fuentes')

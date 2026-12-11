@@ -1,7 +1,6 @@
 import argparse
 import hashlib
 import json
-import re
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -91,19 +90,18 @@ def download_file(url, destination, entry):
     try:
         downloaded = 0
 
-        with urlopen(request, timeout=120) as response:
-            with temporary.open("wb") as file:
+        with urlopen(request, timeout=120) as response, temporary.open("wb") as file:
 
-                while chunk := response.read(1024 * 1024):
-                    file.write(chunk)
-                    downloaded += len(chunk)
+            while chunk := response.read(1024 * 1024):
+                file.write(chunk)
+                downloaded += len(chunk)
 
-                    print(
-                        f"\rDescargados: "
-                        f"{downloaded / 1024**2:.2f} MB",
-                        end="",
-                        flush=True
-                    )
+                print(
+                    f"\rDescargados: "
+                    f"{downloaded / 1024**2:.2f} MB",
+                    end="",
+                    flush=True
+                )
 
         print()
 

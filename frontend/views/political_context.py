@@ -2,14 +2,12 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from frontend.components.header import render_header
-from frontend.components.filters import NATIONAL, display_name
 from frontend.components.charts import render_evolution_chart
-from frontend.services.data_loader import load_national, load_communities, load_geojson
+from frontend.components.filters import NATIONAL, display_name
+from frontend.components.icons import icon_heading, icon_label
+from frontend.services.data_loader import load_communities, load_geojson, load_national
 from frontend.services.territories import COMMUNITY_CODES
 from frontend.views.resources import load_context
-from frontend.components.icons import icon_heading, icon_label
-
 
 COLORS = {
     'PP': '#3069A5',
@@ -124,69 +122,67 @@ def render_political_context():
     left, right = st.columns([1, 2], gap='small')
 
     # Los filtros se ejecutan primero, aunque se muestran a la derecha.
-    with right:
+    with right, st.container(border=True, key='political_filters'):
 
-        with st.container(border=True, key='political_filters'):
+        a, b, c = st.columns(
+            [1.4, 1.2, 1],
+            gap='small',
+            vertical_alignment='bottom'
+        )
 
-            a, b, c = st.columns(
-                [1.4, 1.2, 1],
-                gap='small',
-                vertical_alignment='bottom'
+        with a:
+
+            icon_label('calendar', 'Periodo de consulta')
+
+            years = list(range(2014, 2026))
+
+            from_col, to_col = st.columns(2, gap='small')
+
+            with from_col:
+
+                start = st.selectbox(
+                    'Desde',
+                    years,
+                    index=0,
+                    key='political_start'
+                )
+
+            with to_col:
+
+                if st.session_state.get('political_end', 2025) < start:
+                    st.session_state['political_end'] = start
+
+                end = st.selectbox(
+                    'Hasta',
+                    list(range(start, 2026)),
+                    index=2025-start,
+                    key='political_end'
+                )
+
+        with c:
+
+            icon_label('funnel', 'Nivel de análisis')
+
+            level = st.selectbox(
+                'Nivel de análisis',
+                ['Nacional', 'Autonómico'],
+                label_visibility='collapsed',
+                key='political_level'
             )
 
-            with a:
+        with b:
 
-                icon_label('calendar', 'Periodo de consulta')
+            icon_label('map-pin', 'Ámbito territorial')
 
-                years = list(range(2014, 2026))
-
-                from_col, to_col = st.columns(2, gap='small')
-
-                with from_col:
-
-                    start = st.selectbox(
-                        'Desde',
-                        years,
-                        index=0,
-                        key='political_start'
-                    )
-
-                with to_col:
-
-                    if st.session_state.get('political_end', 2025) < start:
-                        st.session_state['political_end'] = start
-
-                    end = st.selectbox(
-                        'Hasta',
-                        list(range(start, 2026)),
-                        index=2025-start,
-                        key='political_end'
-                    )
-
-            with c:
-
-                icon_label('funnel', 'Nivel de análisis')
-
-                level = st.selectbox(
-                    'Nivel de análisis',
-                    ['Nacional', 'Autonómico'],
-                    label_visibility='collapsed',
-                    key='political_level'
-                )
-
-            with b:
-
-                icon_label('map-pin', 'Ámbito territorial')
-
-                territory = st.selectbox(
-                    'Territorio',
-                    [NATIONAL] if level == 'Nacional'
-                    else sorted(COMMUNITY_CODES, key=display_name),
-                    format_func=display_name,
-                    label_visibility='collapsed',
-                    key='political_territory_new',
-                    disabled=level == 'Nacional'
-                )
+            territory = st.selectbox(
+                'Territorio',
+                [NATIONAL] if level == 'Nacional'
+                else sorted(COMMUNITY_CODES, key=display_name),
+                format_func=display_name,
+                label_visibility='collapsed',
+                key='political_territory_new',
+                disabled=level == 'Nacional'
+            )
 
     ref = pd.Timestamp(f'{end}-12-31')
 

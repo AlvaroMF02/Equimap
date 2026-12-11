@@ -5,7 +5,6 @@ from zipfile import ZipFile
 import geopandas as gpd
 import pandas as pd
 
-
 BASE_DIR = Path(__file__).resolve().parents[1]
 
 ZIP_PATH = BASE_DIR / "data/raw/cartography/lineas_limite.zip"

@@ -22,6 +22,19 @@ Está dirigido principalmente a asociaciones LGBT, aunque también puede resulta
 - Indicadores, rankings y gráficos de evolución.
 - Tasas por cada 100.000 habitantes, cuando existe información poblacional disponible.
 - Estimaciones experimentales para 2026 mediante Machine Learning.
+- Bloque independiente de estimación para 2026, con métricas de evaluación de 2025 y errores individuales por territorio.
+
+### Comparador territorial
+
+Comparación directa de dos comunidades o ciudades autónomas dentro de un mismo periodo.
+
+- Selección de dos territorios diferentes.
+- Consulta simultánea de hechos registrados y tasas por cada 100.000 habitantes.
+- Gráficos de líneas para analizar la evolución temporal.
+- Gráficos de barras para comparar un único año.
+- Avisos sobre las limitaciones de comparabilidad histórica.
+
+![Comparador territorial](docs/screenshots/comparador.png)
 
 ### Contexto político
 
@@ -197,6 +210,12 @@ Se distinguen dos versiones:
 Las estimaciones autonómicas de 2026 suman aproximadamente 637 hechos, frente a los 591 registrados en 2025.
 
 Este resultado es experimental. No constituye una estadística oficial ni una predicción nacional independiente.
+
+La aplicación presenta las estimaciones de 2026 en un bloque independiente, acompañado de las métricas de evaluación de 2025, una explicación de los resultados y una tabla con los valores registrados, estimados y errores absolutos por territorio.
+
+Los errores observados en 2025 permiten contextualizar la calidad del modelo, pero no constituyen intervalos de predicción ni garantizan su precisión futura.
+
+![Estimación experimental de 2026](docs/screenshots/prediccion_2026.png)
 
 La inferencia se realiza por lotes (batch), evitando entrenar o ejecutar el modelo cada vez que se consulta la aplicación.
 

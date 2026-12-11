@@ -21,6 +21,8 @@ Las funcionalidades principales del MVP son:
 - Explorar una estimación experimental para 2026 mediante Machine Learning.
 - Consultar acontecimientos históricos, cambios legislativos y contexto político.
 - Acceder a las fuentes originales y comprender las limitaciones de los indicadores.
+- Comparar directamente dos comunidades o ciudades autónomas mediante recuentos y tasas poblacionales.
+- Consultar los errores históricos del modelo para interpretar las estimaciones de 2026.
 
 Estas funcionalidades permiten identificar tendencias, contextualizar cambios en los registros y orientar posibles investigaciones o actuaciones de sensibilización.
 
@@ -28,7 +30,7 @@ EquiMap no pretende medir toda la discriminación existente, determinar el riesg
 
 ## 2. Flujo de usuario
 
-La aplicación se organiza en tres páginas principales, accesibles desde una barra de navegación común.
+La aplicación se organiza en cuatro páginas principales, accesibles desde una barra de navegación común.
 
 ### 2.1. Inicio
 
@@ -47,7 +49,17 @@ El usuario puede:
 
 Los resultados se actualizan de forma interactiva en función de los filtros seleccionados.
 
-### 2.2. Contexto político
+### 2.2. Comparador territorial
+
+Esta página permite comparar dos comunidades o ciudades autónomas dentro de un mismo periodo.
+
+El usuario selecciona los dos territorios y los años que desea consultar. La aplicación muestra simultáneamente los hechos registrados, las tasas por cada 100.000 habitantes y sus respectivas evoluciones temporales.
+
+Cuando se selecciona un único año, se utilizan gráficos de barras para facilitar la comparación directa.
+
+La comparación mediante tasas poblacionales permite tener en cuenta las diferencias de población entre territorios.
+
+### 2.3. Contexto político
 
 Esta página permite consultar los periodos de presidencia nacionales y autonómicos junto con la evolución de los hechos conocidos.
 
@@ -55,7 +67,7 @@ El usuario selecciona el periodo, el ámbito territorial y el nivel de análisis
 
 La finalidad de esta página es proporcionar contexto institucional. La coincidencia temporal entre un gobierno y una variación estadística no implica causalidad.
 
-### 2.3. Contexto y recursos
+### 2.4. Contexto y recursos
 
 Esta página permite profundizar en la información presentada en el observatorio.
 
@@ -63,19 +75,19 @@ El usuario puede consultar una cronología histórica, seleccionar un año, acce
 
 También dispone de enlaces a los organismos oficiales que proporcionan los datos utilizados.
 
-### 2.4. Esquema de navegación
+### 2.5. Esquema de navegación
 
 ```mermaid
 flowchart TD
     A[Acceso a EquiMap] --> B[Inicio]
-    B --> C[Selección de filtros]
-    C --> D[Consulta de mapas e indicadores]
-    D --> E[Análisis histórico]
-    D --> F[Predicción experimental 2026]
-    B --> G[Contexto político]
-    B --> H[Contexto y recursos]
-    G --> I[Consulta de periodos de presidencia]
-    H --> J[Cronología, fuentes y glosario]
+    A --> C[Comparador territorial]
+    A --> D[Contexto político]
+    A --> E[Contexto y recursos]
+    B --> F[Mapas e indicadores]
+    B --> G[Predicción 2026 y evaluación]
+    C --> H[Comparación de recuentos y tasas]
+    D --> I[Periodos de presidencia]
+    E --> J[Cronología, fuentes y glosario]
 ```
 
 ## 3. Diseño del frontal
@@ -132,6 +144,14 @@ El frontal se ha desarrollado mediante Streamlit, Plotly, HTML y CSS personaliza
 
 Durante la implementación se realizaron ajustes respecto a los mockups originales para adaptar el diseño a las posibilidades de las herramientas utilizadas, mejorar la distribución del espacio y conectar los componentes con los datos reales.
 
+**Comparador territorial**
+
+![Comparador territorial](../screenshots/comparador.png)
+
+**Estimación experimental y evaluación del modelo**
+
+![Predicción 2026](../screenshots/prediccion_2026.png)
+
 **Inicio**
 
 ![Captura real de Inicio](../screenshots/inicio.png)
@@ -171,6 +191,10 @@ En la página principal, el mapa ocupa una posición destacada por su utilidad p
 
 Las páginas secundarias mantienen la misma identidad visual y navegación, evitando que el usuario tenga que aprender una estructura diferente en cada apartado.
 
+La cronología de Inicio utiliza un contenedor de altura fija con desplazamiento vertical interno. Esta decisión permite consultar todos los acontecimientos disponibles sin ocupar un espacio excesivo ni desplazar innecesariamente los gráficos de evolución.
+
+El comparador territorial mantiene los mismos colores para cada comunidad en ambas gráficas, facilitando la lectura simultánea de recuentos y tasas.
+
 ### 4.3. Elección de las visualizaciones
 
 | Visualización | Justificación |
@@ -208,6 +232,10 @@ El modelo de Machine Learning no proporciona intervalos de predicción calibrado
 
 El diseño se ha orientado principalmente al uso en ordenadores de escritorio. La adaptación completa a dispositivos móviles y una evaluación formal de accesibilidad quedan como posibles mejoras futuras.
 
+La estimación experimental de 2026 dispone de un bloque independiente que incluye las métricas obtenidas durante la evaluación de 2025, explicaciones en lenguaje sencillo y una tabla desplegable con los errores absolutos por territorio.
+
+Esta información permite al usuario valorar la utilidad y las limitaciones del modelo antes de interpretar sus estimaciones. Se diferencia explícitamente entre el modelo evaluado en 2025 (v1) y el modelo final utilizado para estimar 2026 (v2).
+
 ## 5. Continuidad hacia el MVP final
 
 ### 5.1. Integración con los datos y Machine Learning
@@ -224,6 +252,8 @@ El frontal utiliza directamente los datasets Gold generados durante la segunda e
 | `governments.csv` | Contexto político |
 | `events.csv` | Cronología histórica |
 | Archivos GeoJSON | Representación cartográfica |
+| `test_metrics_2025.csv` | Métricas de evaluación del modelo |
+| `test_predictions_2025.csv` | Resultados y errores individuales por territorio |
 
 El modelo Random Forest se entrena previamente y genera las estimaciones mediante inferencia batch.
 
@@ -245,7 +275,7 @@ flowchart TD
 
 ### 5.2. Funcionalidades del MVP
 
-Para la presentación final se han implementado las tres páginas del observatorio, incluyendo:
+Para la presentación final se han implementado las cuatro páginas del observatorio, incluyendo:
 
 - Mapas autonómicos y provinciales.
 - Filtros temporales y territoriales.
@@ -256,6 +286,8 @@ Para la presentación final se han implementado las tres páginas del observator
 - Contexto político nacional y autonómico.
 - Cronología histórica.
 - Fuentes, glosario y avisos metodológicos.
+- Comparador territorial de recuentos y tasas poblacionales.
+- Visualización de los errores históricos del modelo predictivo.
 
 ### 5.3. Mejoras futuras
 

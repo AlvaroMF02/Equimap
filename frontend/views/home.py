@@ -1,16 +1,29 @@
 import pandas as pd
-import streamlit as st
 import plotly.graph_objects as go
-from frontend.components.header import render_header
-from frontend.components.maps import render_map
-from frontend.components.filters import render_filters, display_name, NATIONAL
+import streamlit as st
+
 from frontend.components.charts import render_evolution_chart
-from frontend.services.data_loader import load_national, load_communities, load_provinces, load_forecast
-from frontend.services.territories import COMMUNITY_CODES, add_territory_codes
-from frontend.services.aggregations import filter_years, aggregate_by_territory, calculate_variation, get_ranking
-from frontend.views.resources import render_events, render_resources, load_context
-from frontend.views.political_context import render_political_context
+from frontend.components.filters import NATIONAL, display_name, render_filters
+from frontend.components.forecast_panel import render_forecast_panel
+from frontend.components.header import render_header
 from frontend.components.icons import icon_heading, icon_label
+from frontend.components.maps import render_map
+from frontend.services.aggregations import (
+    aggregate_by_territory,
+    calculate_variation,
+    filter_years,
+    get_ranking,
+)
+from frontend.services.data_loader import (
+    load_communities,
+    load_forecast,
+    load_national,
+    load_provinces,
+)
+from frontend.services.territories import COMMUNITY_CODES, add_territory_codes
+from frontend.views.political_context import render_political_context
+from frontend.views.resources import load_context, render_events, render_resources
+
 
 def fmt(value, percent=False):
     if value is None or pd.isna(value): return '—'
@@ -237,28 +250,27 @@ def render_home():
                         key='home_ranking_chart',
                         config={'displayModeBar': False}
                     )
+        if mode:
+            render_forecast_panel(territory)
     with analysis_col:
         for col, (title, value, caption) in zip(
             st.columns(3, gap='small'), metrics
         ):
-            with col:
-                with st.container(
-                    border=True,
-                    key=f'metric_{title.replace(" ", "_")}'
-                ):
-                    metric_icons = {
-                        'Hechos conocidos': 'chart-no-axes-column',
-                        'Hechos estimados': 'chart-no-axes-column',
-                        'Variación': 'trending-up',
-                        'Variación estimada': 'trending-up',
-                        'Esclarecimiento': 'search-check',
-                        'Territorios al alza': 'map-pin',
-                    }
-                    icon_label(metric_icons[title], title)
-                    st.metric(title, value, label_visibility='collapsed')
-                    st.caption(caption)
-        if mode:
-            st.caption('MAE 5,74 en test 2025 (v1). El modelo final v2 aún no está evaluado en 2026. Sin intervalos calibrados.')
+            with col, st.container(
+                border=True,
+                key=f'metric_{title.replace(" ", "_")}'
+            ):
+                metric_icons = {
+                    'Hechos conocidos': 'chart-no-axes-column',
+                    'Hechos estimados': 'chart-no-axes-column',
+                    'Variación': 'trending-up',
+                    'Variación estimada': 'trending-up',
+                    'Esclarecimiento': 'search-check',
+                    'Territorios al alza': 'map-pin',
+                }
+                icon_label(metric_icons[title], title)
+                st.metric(title, value, label_visibility='collapsed')
+                st.caption(caption)
         with st.container(border=True, key='timeline_panel'):
 
             title_col, link_col = st.columns(
@@ -270,16 +282,15 @@ def render_home():
             with title_col:
                 icon_heading('calendar', 'Cronología y contexto')
 
-            with link_col:
-                with st.container(key='timeline_link'):
-                    st.page_link(
-                        st.Page(
-                            render_resources,
-                            title='Contexto y recursos',
-                            url_path='recursos',
-                        ),
-                        label='Ver línea de tiempo completa →'
-                    )
+            with link_col, st.container(key='timeline_link'):
+                st.page_link(
+                    st.Page(
+                        render_resources,
+                        title='Contexto y recursos',
+                        url_path='recursos',
+                    ),
+                    label='Ver línea de tiempo completa →'
+                )
 
             st.caption(
                 'Acontecimientos nacionales y autonómicos documentados'
@@ -300,12 +311,17 @@ def render_home():
             else:
                 year = years[0]
 
-            render_events(
-                year,
-                territory=territory,
-                limit=3,
-                compact=True
-            )
+            with st.container(
+                height=200,
+                border=False,
+                key='timeline_scroll'
+            ):
+                render_events(
+                    year,
+                    territory=territory,
+                    limit=None,
+                    compact=True
+                )
         with st.container(border=True,key='evolution_panel'):
             icon_heading('chart-no-axes-column', 'Evolución histórica')
             if mode:

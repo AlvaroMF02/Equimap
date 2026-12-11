@@ -7,7 +7,6 @@ import streamlit as st
 from frontend.services.data_loader import load_geojson
 from frontend.services.territories import add_territory_codes
 
-
 COLOR_SCALE = [
     [0.00, "#F3DED4"],
     [0.25, "#EAB9AA"],

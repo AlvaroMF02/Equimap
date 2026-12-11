@@ -9,10 +9,11 @@ st.set_page_config(
     initial_sidebar_state="collapsed",
 )
 
+from frontend.components.header import render_navigation
+from frontend.views.comparison import render_comparison
 from frontend.views.home import render_home
 from frontend.views.political_context import render_political_context
 from frontend.views.resources import render_resources
-from frontend.components.header import render_navigation
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -27,6 +28,7 @@ pages = [
         title="Inicio",
         default=True,
     ),
+    st.Page(render_comparison, title="Comparador", url_path="comparador"),
     st.Page(
         render_political_context,
         title="Contexto político",

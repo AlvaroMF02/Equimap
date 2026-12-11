@@ -1,7 +1,9 @@
-import pandas as pd
 import hashlib
 import json
 from pathlib import Path
+
+import pandas as pd
+
 
 def quality_report(df: pd.DataFrame) -> dict:
     """Genera un informe básico de calidad del dataset."""
